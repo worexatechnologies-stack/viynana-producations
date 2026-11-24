@@ -44,7 +44,7 @@ export interface CinemaStillItem {
 }
 
 function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
-  const defaultPoster = project.thumbnail || (project.gallery && project.gallery[0]) || "/images/hero-bg.jpg";
+  const defaultPoster = project.thumbnail || (project.gallery && project.gallery[0]) || "/images/hero-poster.jpg";
 
   if (project.slug === "product-shoot") {
     return [
@@ -517,31 +517,64 @@ export function getProjectCinemaStills(project: Project): CinemaStillItem[] {
           "Conceptual editorial installation with floating golden elixir surrounded by ethereal shadowy hands behind diffused silk scrim.",
       },
       {
-        id: "12",
-        title: "Studio Product Editorial — E-Commerce Packshot 01",
-        category: "Commercial",
-        tag: "E-Commerce · Studio Lighting",
-        image: "/images/product-shoot-1.jpg",
-        alt: "Studio lighting product editorial packshot",
-        description: "Studio strobe setup with reflection control.",
-      },
-      {
         id: "13",
-        title: "Studio Product Editorial — E-Commerce Packshot 02",
-        category: "Commercial",
-        tag: "E-Commerce · High Key",
-        image: "/images/product-shoot-2.jpg",
-        alt: "Studio product photography with crisp shadows",
-        description: "High-key studio product lighting on clean pedestal.",
+        title: "Dermera Luxury Clinical Formulation & Dropper Composition",
+        category: "Skincare",
+        tag: "Formulation · 50 ml",
+        image: "/images/product-shoot/06-luxury-skincare-composition.jpg",
+        alt: "High-end clinical skincare dropper and bottle composition with crisp studio highlights",
+        description:
+          "Precision laboratory lighting accentuating crystal-clear dropper pipette, liquid refraction, and luxury medical-grade cosmetic finishes.",
       },
       {
         id: "14",
-        title: "Studio Product Editorial — E-Commerce Packshot 03",
-        category: "Commercial",
-        tag: "E-Commerce · Dark Editorial",
-        image: "/images/product-shoot-3.jpg",
-        alt: "Luxury editorial product composition with directional light",
-        description: "Dark, moody luxury editorial product setup.",
+        title: "Dermera Cellular Repair Essence — Monochromatic Studio Still",
+        category: "Skincare",
+        tag: "Essence · 100 ml",
+        image: "/images/product-shoot/07-dermal-repair-studio.jpg",
+        alt: "Dermera Cellular Repair Essence bottle on matte studio pedestal with dramatic edge light",
+        description:
+          "Sleek sculptural bottle geometry framed with controlled gradient softbox lighting and rich organic reflections.",
+      },
+      {
+        id: "15",
+        title: "Luminex Luminous Face Wash — Dynamic Splash & Active Cleanse",
+        category: "Cleanser",
+        tag: "Face Wash · 100 ml",
+        image: "/images/product-shoot/luminex-facewash-splash-active.jpg",
+        alt: "Dermera Luminex face wash tube surrounded by dynamic high-speed water splash droplets",
+        description:
+          "High-speed strobe capture freezing micro-droplets and fluid splash movement around the matte black cleanser tube.",
+      },
+      {
+        id: "16",
+        title: "Melanex Intensive Complexion Elixir — Macro Dropper Study",
+        category: "Serum",
+        tag: "Elixir · 30 ml",
+        image: "/images/product-shoot/melanex-complexion-elixir-dropper.jpg",
+        alt: "Macro photography of golden serum dropper suspended with glistening droplet over luxury packaging",
+        description:
+          "Macro optical magnification capturing surface tension on golden serum bead against soft amber studio ambiance.",
+      },
+      {
+        id: "17",
+        title: "Genex Advanced PDRN+ Serum — Precision Dispenser & Texture",
+        category: "Serum",
+        tag: "Serum · 30 ml",
+        image: "/images/product-shoot/genex-pdrn-serum-macro-detail.jpg",
+        alt: "Close-up macro detail of Genex PDRN+ serum pump and embossed metallic bottle finish",
+        description:
+          "Tactile industrial design study showcasing pristine nozzle tolerances, micro-engraved lettering, and silky serum texture.",
+      },
+      {
+        id: "18",
+        title: "Spiculex Dermal Infusion System — Architectural Stone Podium",
+        category: "Skincare",
+        tag: "Treatment · 50 ml",
+        image: "/images/product-shoot/spiculex-dermal-infusion-podium.jpg",
+        alt: "Spiculex dermal skincare bottle resting on travertine stone pedestal with warm architectural light",
+        description:
+          "Warm travertine stone textures, organic shadows, and premium packaging alignment designed for luxury e-commerce conversion.",
       },
     ];
   }
@@ -955,7 +988,7 @@ export function UniversalWorkCinemaPage({
             </p>
           </div>
 
-          {/* 3, 3 in a Row Images Grid (Same Format) */}
+          {/* 3, 3 in a Row Images Grid (Clean Image Only Cards) */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {stills.map((still, idx) => (
               <div
@@ -981,21 +1014,6 @@ export function UniversalWorkCinemaPage({
                   <span className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-black/80 group-hover:bg-amber-400 group-hover:text-black text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all duration-300 shadow-lg">
                     <ArrowUpRight size={16} />
                   </span>
-                </div>
-
-                {/* Caption Meta */}
-                <div className="p-4 sm:p-5 space-y-1 bg-[#0c0c10] border-t border-white/10 flex-1 flex flex-col justify-between">
-                  <div>
-                    <span className="text-[10px] font-mono text-amber-400/90 uppercase tracking-wider block mb-1">
-                      {still.tag}
-                    </span>
-                    <h3 className="font-serif text-base font-medium text-white group-hover:text-amber-300 transition-colors line-clamp-1">
-                      {still.title}
-                    </h3>
-                  </div>
-                  <p className="section-note text-xs text-white/70 line-clamp-2 pt-1 font-light">
-                    {still.description}
-                  </p>
                 </div>
               </div>
             ))}
@@ -1408,6 +1426,8 @@ export function UniversalWorkCinemaPage({
               <img
                 src={stills[lightboxIndex].image}
                 alt={stills[lightboxIndex].alt}
+                loading="lazy"
+                decoding="async"
                 className="max-h-[72vh] sm:max-h-[78vh] max-w-full object-contain rounded-xl shadow-2xl select-none"
               />
 

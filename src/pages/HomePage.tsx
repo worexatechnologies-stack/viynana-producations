@@ -285,6 +285,32 @@ export default function HomePage() {
     }
   }, [heroVideoSrc]);
 
+  // Mobile performance optimization: automatically pause hero video when scrolled out of view to save battery and GPU
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            if (isPlaying && video.paused) {
+              video.play().catch(() => {});
+            }
+          } else {
+            if (!video.paused) {
+              video.pause();
+            }
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [isPlaying]);
+
   const toggleHeroPlay = () => {
     if (!heroVideoRef.current) return;
     if (isPlaying) {
@@ -1402,23 +1428,23 @@ export default function HomePage() {
       </section>
 
       {/* 6. BUILT FOR BRANDS WITH BIG IDEAS (WHAT WE CREATE + BOTTOM CTA) */}
-      <section className="relative w-full py-12 sm:py-20 lg:py-24 px-5 sm:px-8 lg:px-16 border-t border-neutral-200 bg-white text-neutral-900 overflow-hidden">
+      <section className="relative w-full py-12 sm:py-20 lg:py-24 px-5 sm:px-8 lg:px-16 border-t border-white/10 bg-black/60 backdrop-blur-md overflow-hidden">
         {/* Subtle background ambient depth */}
         <div
-          className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[750px] h-[400px] bg-[radial-gradient(circle,rgba(0,0,0,0.02)_0%,transparent_80%)] rounded-full blur-3xl pointer-events-none"
+          className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[750px] h-[400px] bg-[radial-gradient(circle,rgba(255,255,255,0.08)_0%,transparent_80%)] rounded-full blur-3xl pointer-events-none"
           style={{ contain: "strict", transform: "translateZ(0)" }}
         />
 
         <div className="relative z-10 max-w-7xl mx-auto space-y-8 sm:space-y-10">
           {/* Top Section Header */}
           <div className="max-w-3xl space-y-4">
-            <span className="text-xs font-mono uppercase tracking-[0.25em] text-neutral-700 block font-semibold px-3 py-1 rounded-full bg-neutral-100 border border-neutral-300 w-fit">
+            <span className="text-xs font-mono uppercase tracking-[0.25em] text-white block font-semibold px-3 py-1 rounded-full bg-white/10 border border-white/20 w-fit shadow-[0_0_15px_rgba(255,255,255,0.08)]">
               WHAT WE CREATE
             </span>
-            <h2 className="text-3xl sm:text-5xl md:text-6xl font-display font-extrabold uppercase tracking-tight text-neutral-950 leading-[1.08]">
+            <h2 className="text-3xl sm:text-5xl md:text-6xl font-display font-extrabold uppercase tracking-tight text-white leading-[1.08] drop-shadow-[0_2px_14px_rgba(0,0,0,0.8)]">
               BUILT FOR BRANDS WITH BIG IDEAS
             </h2>
-            <p className="text-base sm:text-lg md:text-xl text-neutral-600 font-medium leading-relaxed pt-1 max-w-2xl">
+            <p className="text-base sm:text-lg md:text-xl text-white/90 font-medium leading-relaxed pt-1 max-w-2xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
               From startups and growing businesses to established brands, Viyana Productions creates impactful visual content that brings ideas to life and helps businesses connect with their audience.
             </p>
           </div>

@@ -6178,4 +6178,94 @@
     text-align: left !important;
     overflow-wrap: break-word !important;
   }
+
+  /* 4. Model & Branding & Podcast Video Player mobile containment and alignment */
+  .model-shoot,
+  .branding-shoot,
+  .podcast-shoot,
+  .influencer-shoot,
+  .about-strip {
+    overflow-x: hidden !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .model-film-layout,
+  .branding-film-layout,
+  .podcast-film-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 20px !important;
+    margin-top: 24px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .model-film,
+  .branding-film,
+  .podcast-film {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .model-film-container,
+  .branding-cinema-container {
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    width: 100% !important;
+    max-width: 320px !important;
+    margin: 0 auto !important;
+    min-height: unset !important;
+    max-height: unset !important;
+    height: auto !important;
+    aspect-ratio: 9 / 16 !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    display: block !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+  }
+
+  .model-main-video,
+  .branding-cinema-video {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: unset !important;
+    max-height: unset !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    object-fit: cover !important;
+    border-radius: 16px !important;
+    display: block !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 5. Mobile smooth touch momentum and hardware acceleration */
+  .model-stills-track,
+  .product-marquee-track,
+  .branding-stills-track,
+  .podcast-youtube-line,
+  .podcast-insta-line,
+  .influencer-reels-track {
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
+    contain: layout style paint;
+  }
+
+  /* 6. Prevent image drag and ghost selections on mobile touch */
+  img, video {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
 }

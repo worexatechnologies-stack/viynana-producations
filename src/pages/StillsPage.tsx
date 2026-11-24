@@ -115,6 +115,7 @@ export default function StillsPage() {
               <img
                 src={stills[lightboxIndex].url}
                 alt="Lightbox Image"
+                loading="lazy"
                 decoding="async"
                 className="object-contain"
               />

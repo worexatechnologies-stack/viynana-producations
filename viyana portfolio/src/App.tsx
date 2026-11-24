@@ -748,6 +748,8 @@ function ModelShoot() {
               <img
                 alt={modelShootImages[modelLightboxIndex].alt}
                 className="lightbox-main-img"
+                decoding="async"
+                loading="lazy"
                 src={modelShootImages[modelLightboxIndex].image}
               />
             </div>
@@ -887,6 +889,54 @@ const productShootImages = [
     image: '/images/product-shoot/luminex-facewash-gel-pour.jpg',
     alt: 'Dermera Luminex face wash dispensing viscous golden cleansing gel into hand',
     description: 'Sensorial dispensing action capturing golden amber cleansing gel streaming into open palm on peach backdrop.',
+  },
+  {
+    name: 'Dermera Luxury Clinical Formulation & Dropper Composition',
+    type: 'Formulation · 50 ml',
+    category: 'Skincare',
+    image: '/images/product-shoot/06-luxury-skincare-composition.jpg',
+    alt: 'High-end clinical skincare dropper and bottle composition with crisp studio highlights',
+    description: 'Precision laboratory lighting accentuating crystal-clear dropper pipette, liquid refraction, and luxury medical-grade cosmetic finishes.',
+  },
+  {
+    name: 'Dermera Cellular Repair Essence — Monochromatic Studio Still',
+    type: 'Essence · 100 ml',
+    category: 'Skincare',
+    image: '/images/product-shoot/07-dermal-repair-studio.jpg',
+    alt: 'Dermera Cellular Repair Essence bottle on matte studio pedestal with dramatic edge light',
+    description: 'Sleek sculptural bottle geometry framed with controlled gradient softbox lighting and rich organic reflections.',
+  },
+  {
+    name: 'Luminex Luminous Face Wash — Dynamic Splash & Active Cleanse',
+    type: 'Cleanser · 100 ml',
+    category: 'Cleanser',
+    image: '/images/product-shoot/luminex-facewash-splash-active.jpg',
+    alt: 'Dermera Luminex face wash tube surrounded by dynamic high-speed water splash droplets',
+    description: 'High-speed strobe capture freezing micro-droplets and fluid splash movement around the matte black cleanser tube.',
+  },
+  {
+    name: 'Melanex Intensive Complexion Elixir — Macro Dropper Study',
+    type: 'Serum · 30 ml',
+    category: 'Serum',
+    image: '/images/product-shoot/melanex-complexion-elixir-dropper.jpg',
+    alt: 'Macro photography of golden serum dropper suspended with glistening droplet over luxury packaging',
+    description: 'Macro optical magnification capturing surface tension on golden serum bead against soft amber studio ambiance.',
+  },
+  {
+    name: 'Genex Advanced PDRN+ Serum — Precision Dispenser & Texture',
+    type: 'Serum · 30 ml',
+    category: 'Serum',
+    image: '/images/product-shoot/genex-pdrn-serum-macro-detail.jpg',
+    alt: 'Close-up macro detail of Genex PDRN+ serum pump and embossed metallic bottle finish',
+    description: 'Tactile industrial design study showcasing pristine nozzle tolerances, micro-engraved lettering, and silky serum texture.',
+  },
+  {
+    name: 'Spiculex Dermal Infusion System — Architectural Stone Podium',
+    type: 'Treatment · 50 ml',
+    category: 'Skincare',
+    image: '/images/product-shoot/spiculex-dermal-infusion-podium.jpg',
+    alt: 'Spiculex dermal skincare bottle resting on travertine stone pedestal with warm architectural light',
+    description: 'Warm travertine stone textures, organic shadows, and premium packaging alignment designed for luxury e-commerce conversion.',
   },
 ]
 
@@ -1541,6 +1591,8 @@ function ProductShoot() {
               <img
                 alt={productShootImages[lightboxIndex].alt}
                 className="lightbox-main-img"
+                decoding="async"
+                loading="lazy"
                 src={productShootImages[lightboxIndex].image}
               />
             </div>
@@ -1993,6 +2045,8 @@ function BrandingShoot({ onSelectService }: { onSelectService?: (service: string
               <img
                 alt={brandingShootImages[brandingLightboxIndex].alt}
                 className="lightbox-main-img"
+                decoding="async"
+                loading="lazy"
                 src={brandingShootImages[brandingLightboxIndex].image}
               />
             </div>
@@ -2474,6 +2528,33 @@ function About() {
       alt: 'Genex Advanced PDRN+ Revitalizing face serum bottle with pink liquid ribbons',
       badge: '09 / Liquid Motion',
     },
+    {
+      id: 'clinical-formulation',
+      type: 'image',
+      title: 'Clinical Formulation & Dropper Study',
+      subtitle: 'Product Shoot · Laboratory Strobe Precision',
+      image: '/images/product-shoot/06-luxury-skincare-composition.jpg',
+      alt: 'Clinical skincare dropper and bottle composition',
+      badge: '10 / Clinical Skincare',
+    },
+    {
+      id: 'cellular-repair',
+      type: 'image',
+      title: 'Cellular Repair Essence Pedestal',
+      subtitle: 'Product Shoot · Monochromatic Still Life',
+      image: '/images/product-shoot/07-dermal-repair-studio.jpg',
+      alt: 'Dermera Cellular Repair Essence bottle on studio pedestal',
+      badge: '11 / Minimalist Luxury',
+    },
+    {
+      id: 'facewash-splash',
+      type: 'image',
+      title: 'Luminex Face Wash Active Splash',
+      subtitle: 'Product Shoot · High-Speed Droplet Motion',
+      image: '/images/product-shoot/luminex-facewash-splash-active.jpg',
+      alt: 'Luminex face wash tube with dynamic water splash',
+      badge: '12 / High-Speed Motion',
+    },
   ]
 
   // Auto-change images in the chakra slices every 3.5 seconds
@@ -2715,6 +2796,8 @@ function About() {
               <img
                 alt={chakraWorksPool[aboutLightboxIndex].alt}
                 className="lightbox-main-img"
+                decoding="async"
+                loading="lazy"
                 src={chakraWorksPool[aboutLightboxIndex].image}
               />
             </div>
