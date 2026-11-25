@@ -23,7 +23,17 @@ if (fs.existsSync(envPath)) {
   console.log("✅ Loaded .env.local");
 }
 
+process.on("unhandledRejection", (reason, promise) => {
+  console.error("⚠️ Unhandled Rejection at:", promise, "reason:", reason);
+});
+process.on("uncaughtException", (err) => {
+  console.error("⚠️ Uncaught Exception:", err);
+});
+
 const app = express();
+
+// Security: Enable trust proxy for reverse proxies (Cloudflare / Hostinger / Nginx)
+app.set("trust proxy", 1);
 
 // Security: Disable Express fingerprinting
 app.disable("x-powered-by");
@@ -51,11 +61,16 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests with no origin (like mobile apps, curl, server-to-server) or approved domains
-      if (!origin || allowedOrigins.includes(origin) || origin.endsWith(".viyana.productions")) {
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        /^https?:\/\/([a-z0-9-]+\.)*viyana\.productions(:\d+)?$/i.test(origin)
+      ) {
         callback(null, true);
+      } else if (process.env.NODE_ENV === "production") {
+        callback(null, false);
       } else {
-        callback(null, true); // Permissive in dev, logged
+        callback(null, true);
       }
     },
     methods: ["GET", "POST", "OPTIONS"],
@@ -74,7 +89,7 @@ function rateLimiter(req, res, next) {
     req.headers["x-real-ip"] ||
     req.headers["x-forwarded-for"]?.split(",")[0].trim() ||
     req.ip ||
-    req.connection.remoteAddress ||
+    req.socket?.remoteAddress ||
     "client";
 
   const isLocal =
@@ -136,7 +151,7 @@ const smtpSecure = process.env.SMTP_SECURE !== "false";
 const smtpUser = (process.env.SMTP_USER || "info.viyanaproductions@gmail.com").trim();
 const smtpPass = (process.env.SMTP_PASS || "rterfgoevjnrqztg").replace(/^["']|["']$/g, "").trim();
 const receiverEmail = (
-  process.env.CONTACT_RECEIVER_EMAIL || smtpUser || "info.viyanaproductions@gmail.com"
+  process.env.CONTACT_RECEIVER_EMAIL || "info@viyana.productions"
 ).trim();
 const rawFromName = process.env.SMTP_FROM_NAME || "Viyana Productions Web";
 const fromName = rawFromName.replace(/^["']|["']$/g, "").trim();
@@ -188,6 +203,9 @@ function saveInquiryLocally(inquiry) {
       createdAt: new Date().toISOString(),
       ...inquiry,
     });
+    if (list.length > 500) {
+      list = list.slice(0, 500);
+    }
     fs.writeFileSync(filePath, JSON.stringify(list, null, 2), "utf8");
     console.log(`📁 Inquiry saved to data/inquiries.json (Total inquiries: ${list.length})`);
   } catch (err) {
@@ -226,6 +244,22 @@ app.post("/api/contact", rateLimiter, async (req, res) => {
     return res.status(400).json({ success: false, error: "Service must be under 100 characters." });
   }
 
+  // Security: Strip control / newline characters to eliminate email header injection
+  const cleanHeader = (val, max = 100) =>
+    String(val || "")
+      .replace(/[\r\n\t]/g, " ")
+      .trim()
+      .slice(0, max);
+
+  const safeName = cleanHeader(name, 100);
+  const safePhone = cleanHeader(phone, 30);
+  const safeService = cleanHeader(service || "General Inquiry", 100);
+  const safeEmail = email ? cleanHeader(email, 120) : "";
+
+  if (safeEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(safeEmail)) {
+    return res.status(400).json({ success: false, error: "Please enter a valid email address." });
+  }
+
   const formattedDate = new Date().toLocaleString("en-IN", {
     timeZone: "Asia/Kolkata",
     dateStyle: "full",
@@ -233,10 +267,10 @@ app.post("/api/contact", rateLimiter, async (req, res) => {
   });
 
   const inquiryRecord = {
-    name,
-    email: email || "N/A",
-    phone,
-    service: service || "General Inquiry",
+    name: safeName,
+    email: safeEmail || "N/A",
+    phone: safePhone,
+    service: safeService,
     message,
     receivedAt: formattedDate,
   };
@@ -314,15 +348,15 @@ app.post("/api/contact", rateLimiter, async (req, res) => {
 
   const textContent = `New Project Enquiry - Viyana Productions
 ------------------------------------------
-Service: ${service || "General Inquiry"}
-Name: ${name}
-${email ? `Email: ${email}\n` : ""}Phone: ${phone}
+Service: ${safeService}
+Name: ${safeName}
+${safeEmail ? `Email: ${safeEmail}\n` : ""}Phone: ${safePhone}
 Received: ${formattedDate} (IST)
 
 Message:
 ${message}
 ------------------------------------------
-${email ? `Reply to: ${email}` : `Call: ${phone}`}`;
+${safeEmail ? `Reply to: ${safeEmail}` : `Call: ${safePhone}`}`;
 
   // If SMTP transporter is configured, send the real email
   if (transporter) {
@@ -330,8 +364,8 @@ ${email ? `Reply to: ${email}` : `Call: ${phone}`}`;
       await transporter.sendMail({
         from: `"${fromName}" <${smtpUser}>`,
         to: receiverEmail,
-        ...(email ? { replyTo: email } : {}),
-        subject: `New Project Inquiry: ${name} [${service || "Production"}]`,
+        ...(safeEmail ? { replyTo: safeEmail } : {}),
+        subject: `New Project Inquiry: ${safeName} [${safeService}]`,
         text: textContent,
         html: htmlContent,
       });

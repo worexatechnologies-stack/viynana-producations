@@ -67,7 +67,7 @@ export default function ContactPage() {
   };
 
   const copyEmail = () => {
-    handleEmailAction("info.viyanaproductions@gmail.com");
+    handleEmailAction("info@viyana.productions");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -260,7 +260,7 @@ export default function ContactPage() {
                     { label: "Creative", email: "creative@viyana.productions" },
                     { label: "Director", email: "director@viyana.productions" },
                     { label: "Production", email: "head.production@viyana.productions" },
-                    { label: "General", email: "info.viyanaproductions@gmail.com" },
+                    { label: "General", email: "info@viyana.productions" },
                   ].map((item) => (
                     <div
                       key={item.email}

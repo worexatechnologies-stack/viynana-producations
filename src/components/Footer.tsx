@@ -70,7 +70,7 @@ export default function Footer({
 
   const handleCopyEmail = () => {
     if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText("info.viyanaproductions@gmail.com");
+      navigator.clipboard.writeText("info@viyana.productions");
       setCopiedEmail(true);
       setTimeout(() => setCopiedEmail(false), 2200);
     }
@@ -221,11 +221,11 @@ export default function Footer({
                   }`}
                 >
                   <a
-                    href="mailto:info.viyanaproductions@gmail.com"
+                    href="mailto:info@viyana.productions"
                     className="flex items-center gap-2.5 hover:underline truncate"
                   >
                     <Mail className={`w-4 h-4 shrink-0 ${isLight ? "text-neutral-500" : "text-white/50"}`} />
-                    <span className="truncate font-mono font-medium">info.viyanaproductions@gmail.com</span>
+                    <span className="truncate font-mono font-medium">info@viyana.productions</span>
                   </a>
                   <button
                     onClick={handleCopyEmail}

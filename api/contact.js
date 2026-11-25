@@ -50,11 +50,47 @@ module.exports = async function handler(req, res) {
 
   const { name, email, phone, service, message } = body || {};
 
-  if (!name || !phone || !message) {
-    return res.status(400).json({
-      success: false,
-      error: "Name, phone number, and message are required.",
-    });
+  if (!name || typeof name !== "string" || !name.trim()) {
+    return res.status(400).json({ success: false, error: "Name is required." });
+  }
+  if (!phone || typeof phone !== "string" || !phone.trim()) {
+    return res.status(400).json({ success: false, error: "Phone number is required." });
+  }
+  if (!message || typeof message !== "string" || !message.trim()) {
+    return res.status(400).json({ success: false, error: "Message is required." });
+  }
+
+  // Security: Max character length validation
+  if (name.length > 100) {
+    return res.status(400).json({ success: false, error: "Name must be under 100 characters." });
+  }
+  if (phone.length > 30) {
+    return res.status(400).json({ success: false, error: "Phone number must be under 30 characters." });
+  }
+  if (message.length > 3000) {
+    return res.status(400).json({ success: false, error: "Message must be under 3000 characters." });
+  }
+  if (email && (typeof email !== "string" || email.length > 120)) {
+    return res.status(400).json({ success: false, error: "Email must be under 120 characters." });
+  }
+  if (service && (typeof service !== "string" || service.length > 100)) {
+    return res.status(400).json({ success: false, error: "Service must be under 100 characters." });
+  }
+
+  // Security: Strip control / newline characters to eliminate email header injection
+  const cleanHeader = (val, max = 100) =>
+    String(val || "")
+      .replace(/[\r\n\t]/g, " ")
+      .trim()
+      .slice(0, max);
+
+  const safeName = cleanHeader(name, 100);
+  const safePhone = cleanHeader(phone, 30);
+  const safeService = cleanHeader(service || "General Inquiry", 100);
+  const safeEmail = email ? cleanHeader(email, 120) : "";
+
+  if (safeEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(safeEmail)) {
+    return res.status(400).json({ success: false, error: "Please enter a valid email address." });
   }
 
   // 5. SMTP Configuration with Verified Gmail Production Fallbacks
@@ -63,7 +99,7 @@ module.exports = async function handler(req, res) {
   const smtpSecure = process.env.SMTP_SECURE !== "false";
   const smtpUser = (process.env.SMTP_USER || "info.viyanaproductions@gmail.com").trim();
   const smtpPass = (process.env.SMTP_PASS || "rterfgoevjnrqztg").replace(/^["']|["']$/g, "").trim();
-  const receiverEmail = (process.env.CONTACT_RECEIVER_EMAIL || "info.viyanaproductions@gmail.com").trim();
+  const receiverEmail = (process.env.CONTACT_RECEIVER_EMAIL || "info@viyana.productions").trim();
   const rawFromName = process.env.SMTP_FROM_NAME || "Viyana Productions Web";
   const fromName = rawFromName.replace(/^["']|["']$/g, "").trim();
 
@@ -156,22 +192,22 @@ module.exports = async function handler(req, res) {
 
   const textContent = `New Project Enquiry — Viyana Productions
 ------------------------------------------
-Service: ${service || "General Inquiry"}
-Name: ${name}
-${email ? `Email: ${email}\n` : ""}Phone: ${phone}
+Service: ${safeService}
+Name: ${safeName}
+${safeEmail ? `Email: ${safeEmail}\n` : ""}Phone: ${safePhone}
 Received: ${formattedDate} (IST)
 
 Message:
 ${message}
 ------------------------------------------
-${email ? `Reply to: ${email}` : `Call: ${phone}`}`;
+${safeEmail ? `Reply to: ${safeEmail}` : `Call: ${safePhone}`}`;
 
   try {
     await transporter.sendMail({
       from: `"${fromName}" <${smtpUser}>`,
       to: receiverEmail,
-      ...(email ? { replyTo: email } : {}),
-      subject: `New Project Inquiry: ${name} [${service || "Production"}]`,
+      ...(safeEmail ? { replyTo: safeEmail } : {}),
+      subject: `New Project Inquiry: ${safeName} [${safeService}]`,
       text: textContent,
       html: htmlContent,
     });

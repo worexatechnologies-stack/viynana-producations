@@ -1,5 +1,15 @@
 [
   {
+    "id": 1795591249509,
+    "createdAt": "2026-11-25T07:20:49.509Z",
+    "name": "gollaganesh .worexa",
+    "email": "gollaganesh.worexa@gmail.com",
+    "phone": "0987654321",
+    "service": "Commercial Ads",
+    "message": "dsjksd",
+    "receivedAt": "Wednesday, 25 November 2026 at 12:50 pm"
+  },
+  {
     "id": 1794407815857,
     "createdAt": "2026-11-11T14:36:55.857Z",
     "name": "GOLLA GANESH",
@@ -26,7 +36,7 @@
     "email": "gollaganesh689@gmail.com",
     "phone": "+919652351469",
     "service": "Model Portfolio Shoots",
-    "message": "Testing local email delivery from api-server to info.viyanaproductions@gmail.com",
+    "message": "Testing local email delivery from api-server to info@viyana.productions",
     "receivedAt": "Wednesday, 11 November 2026 at 7:47 pm"
   },
   {

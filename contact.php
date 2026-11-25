@@ -108,11 +108,11 @@ if (empty($name) || empty($message) || (empty($email) && empty($phone))) {
     exit;
 }
 
-$to = getenv('CONTACT_EMAIL_TO') ?: 'info.viyanaproductions@gmail.com';
+$to = getenv('CONTACT_EMAIL_TO') ?: 'info@viyana.productions';
 $smtpUser = getenv('SMTP_USER') ?: 'info.viyanaproductions@gmail.com';
 $smtpPass = getenv('SMTP_PASS') ?: getenv('GMAIL_APP_PASSWORD') ?: 'rterfgoevjnrqztg';
 $fromName = 'Viyana Productions Web';
-$effectiveEmail = !empty($email) ? $email : 'info.viyanaproductions@gmail.com';
+$effectiveEmail = !empty($email) ? $email : 'info@viyana.productions';
 
 date_default_timezone_set('Asia/Kolkata');
 $formattedDate = date('l, d F Y \a\t h:i A') . ' IST';
