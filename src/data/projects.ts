@@ -93,11 +93,7 @@ export const projects: Project[] = [
     },
     tagline: "YOUR STORY. OUR FRAME. LET'S CREATE",
     impact: "Broadcast on National TV Networks • Multi-Platform Digital Distribution",
-    gallery: [
-      "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=75&w=720&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1533750349088-cd871a92f312?q=75&w=720&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=75&w=720&auto=format&fit=crop"
-    ],
+    gallery: [],
     seo: {
       metaTitle: "Commercial Ads Production Services | Viyana Productions",
       metaDescription: "Promote your brand with creative commercial ads by Viyana Productions. We produce engaging video advertisements designed to capture attention and drive action.",
@@ -147,11 +143,7 @@ export const projects: Project[] = [
     ctaText: "COMMISSION A CINEMATIC CONTENT SHOOT",
     tagline: "VINAYA PRODUCTIONS   Crafting stories. Creating visual experiences.",
     impact: "Premiered across luxury channels & festival showcases",
-    gallery: [
-      "/images/cinematic-content-shoot.jpg",
-      "https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?q=75&w=720&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1485846234645-a62644f84728?q=75&w=720&auto=format&fit=crop"
-    ],
+    gallery: [],
     seo: {
       metaTitle: "Cinematic Content Shoot Services | Viyana Productions",
       metaDescription: "Book a cinematic content shoot with Viyana Productions. We create stunning visuals, compelling stories, and professional video content for your brands.",
@@ -181,7 +173,11 @@ export const projects: Project[] = [
     client: "Viyana Productions",
     director: "Elena Rostova",
     deliverableType: "High-Impact Advertising Campaign",
-    thumbnail: "/images/advertisement-campaign.jpg",
+    thumbnail: "/images/advertisement/thumb-rohith-ad.jpg",
+    video: "/videos/ROHITH AD-compressed.mp4",
+    videos: [
+      "/videos/ROHITH AD-compressed.mp4"
+    ],
     description: "A high-impact advertising campaign crafted to capture attention, strengthen brand presence, and drive audience engagement across digital, social, and broadcast platforms. Combining strategic storytelling, cinematic visuals, dynamic camera movements, and compelling creative direction, the campaign was designed to turn brand messages into memorable experiences.",
     scope: [
       "Campaign Creative Strategy",
@@ -236,7 +232,13 @@ export const projects: Project[] = [
     client: "Viyana Productions",
     director: "David Okafor",
     deliverableType: "Premium Editorial Model Portfolio Production",
-    thumbnail: "/images/models-portfolio-saree.jpg",
+    thumbnail: "/images/model-shoot/DSC06200 .jpg",
+    video: "/viyana-production-final-video.mp4",
+    videos: [
+      "/viyana-production-final-video.mp4",
+      "/viyana-commercial-reel.mp4",
+      "/videos/TRANSITION OUTPUT.mp4"
+    ],
     instagramReelUrl: "https://www.instagram.com/reel/DdJl4OtJ1N2/?obrf=MXVjejcxNmxkeDZ2ag==",
     description: "A premium editorial-model portfolio production crafted to showcase high-fashion aesthetics, refined studio lighting, and sophisticated portraiture for modeling agencies, comp cards, and luxury publications. From sculpted lighting and couture styling to detailed skin retouching and color grading, every element was designed to create a distinctive visual identity and elevate the model portfolio.",
     scope: [
@@ -352,11 +354,7 @@ export const projects: Project[] = [
     impact: "Optimized for Instagram Reels, YouTube Shorts & vertical streaming networks",
     ctaText: "LET'S CREATE",
     tagline: "VIYANA PRODUCTIONS",
-    gallery: [
-      "https://images.unsplash.com/photo-1601506521937-0121a7fc2a6b?q=75&w=720&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1514565131-fce0801e5785?q=75&w=720&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=75&w=720&auto=format&fit=crop"
-    ],
+    gallery: [],
     seo: {
       metaTitle: "Vertical Series Production Services | Viyana Productions",
       metaDescription: "Create engaging vertical series with Viyana Productions. We produce mobile-first episodic videos designed for social media audiences and digital platforms.",
@@ -534,11 +532,7 @@ export const projects: Project[] = [
     },
     ctaText: "EXPLORE THE PRODUCTION",
     impact: "Large-Format Cinema • Planned theatrical distribution across 14+ territories",
-    gallery: [
-      "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=75&w=720&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?q=75&w=720&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1485846234645-a62644f84728?q=75&w=720&auto=format&fit=crop"
-    ],
+    gallery: [],
     seo: {
       metaTitle: "Feature Film Production Services | Viyana Productions",
       metaDescription: "Discover feature film production with Viyana Productions. We bring creative concepts to life through cinematic storytelling, professional filming, and visuals.",
@@ -568,7 +562,7 @@ export const projects: Project[] = [
     client: "Worexa",
     director: "Viyana Graphic Atelier",
     deliverableType: "Graphic Design & Visual Identity System",
-    thumbnail: "https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?q=75&w=720&auto=format&fit=crop",
+    thumbnail: "/images/product-shoot/06-luxury-skincare-composition.jpg",
     description: "A complete visual design system created to give brands, artists, and creative projects a distinctive presence across print and digital platforms. From brand identity and typography to campaign visuals, motion graphics, and digital assets, every element is designed with clarity, consistency, and a strong visual point of view.",
     highlights: [
       { title: "VISUAL CONSISTENCY", subtitle: "A unified design language across platforms" },
@@ -598,11 +592,7 @@ export const projects: Project[] = [
     },
     tagline: "DESIGNED TO BE SEEN. BUILT TO BE REMEMBERED. VIYANA PRODUCTIONS",
     impact: "Visual consistency & digital-first creative across all physical and digital touchpoints",
-    gallery: [
-      "https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?q=75&w=720&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1626785774573-4b799315345d?q=75&w=720&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1561070791-2526d30994b5?q=75&w=720&auto=format&fit=crop"
-    ],
+    gallery: [],
     seo: {
       metaTitle: "Visual Identity Design Services | Viyana Productions",
       metaDescription: "Build a memorable brand with Viyana Productions. Discover visual identity services that bring your brand personality to life through cohesive and creative design.",
@@ -631,14 +621,18 @@ export const projects: Project[] = [
     client: "Luxury Jewelry & E-Commerce Brands",
     director: "Viyana Creative Lab",
     deliverableType: "HD Photos, Macro Stills and Reels",
-    thumbnail: "/images/product-shoot/10-antique-gold-bangles-sculptural.jpg",
-    video: "/videos/product-jewellery-behind-the-scenes.mp4",
+    thumbnail: "/images/product-shoot/07-antique-gold-necklace-chess.jpg",
+    video: "/videos/makeup reel.mp4",
     videos: [
+      "/videos/makeup reel.mp4",
+      "/videos/gifting.mp4",
+      "/videos/model 5.mp4",
+      "/videos/444 (1).mp4",
       "/videos/product-jewellery-behind-the-scenes.mp4",
       "/videos/product-jewellery-oole-commercial.mp4",
       "/videos/product-chopping-board.mp4",
-      "/videos/product-commercial-render.mp4",
-      "/videos/product-final-output.mp4"
+      "/videos/product-viyana-commercial-reel.mp4",
+      "/videos/output video.mp4"
     ],
     instagramReelUrl: "https://www.instagram.com/reel/DdlycB7Dn08/",
     instagramReels: [
@@ -752,7 +746,7 @@ export const projects: Project[] = [
     client: "Influencers & Creators",
     director: "Viyana Creative Lab",
     deliverableType: "Reels, Photos and Short Videos",
-    thumbnail: "/reel-01-poster.jpg",
+    thumbnail: "/images/influencer-thumbs/inf-production.jpg",
     video: "/final-output.mp4",
     videos: [
       "/final-output.mp4",
@@ -891,7 +885,7 @@ export const projects: Project[] = [
     client: "Viyana Studio Bangalore",
     director: "Viyana Audio & Video Engineers",
     deliverableType: "Studio Recording × Multi-Camera × Professional Audio × Final Delivery",
-    thumbnail: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=75&w=720&auto=format&fit=crop",
+    thumbnail: "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?q=80&w=800&auto=format&fit=crop",
     video: "/showreel-video-4k-h264.mp4",
     youtubeVideoId: "TxPzxJCl37o",
     description: "A complete podcast production setup built for creators, brands, entrepreneurs, and businesses. From studio recording and multi-camera production to professional audio, editing, and final delivery — we help turn conversations into engaging content.",

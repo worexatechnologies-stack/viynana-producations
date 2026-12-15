@@ -54,6 +54,17 @@ export default function VideoModal({
           className="fixed inset-0 z-[200] flex items-center justify-center bg-black/95 backdrop-blur-2xl p-3 sm:p-6 md:p-10 overflow-y-auto overscroll-contain"
           onClick={onClose}
         >
+          {/* Floating Top Left Back Button for Mobile & Desktop */}
+          <button
+            onClick={onClose}
+            type="button"
+            className="fixed top-4 sm:top-6 left-4 sm:left-6 z-[210] px-4 py-2 rounded-full bg-white/15 hover:bg-white text-white hover:text-black border border-white/30 backdrop-blur-xl text-xs font-mono uppercase tracking-widest transition-all duration-300 shadow-2xl flex items-center gap-1.5 cursor-pointer active:scale-95"
+            aria-label="Back"
+          >
+            <span>←</span>
+            <span>BACK</span>
+          </button>
+
           {/* Floating Top Right Close Button for Mobile & Desktop */}
           <button
             onClick={onClose}

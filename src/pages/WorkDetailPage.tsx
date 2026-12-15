@@ -15,9 +15,12 @@ import {
   Check,
   Copy,
   ArrowRight,
+  ArrowLeft,
+  Loader2,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import PodcastEmbedsSection from "@/components/PodcastEmbedsSection";
 import SEO from "@/components/SEO";
 import { projects, Project } from "@/data/projects";
 
@@ -43,19 +46,100 @@ export interface CinemaStillItem {
   description: string;
 }
 
+const EMPTY_MEDIA_WORK_SLUGS = new Set([
+  "commercial-ads",
+  "cinematic-content-shoot",
+  "vertical-series",
+  "feature-film-production",
+  "influencer-shoot",
+]);
+
+const EMPTY_FILMS_WORK_SLUGS = new Set([
+  "web-series",
+  "graphic-design-and-visual-identity",
+]);
+
+const EMPTY_STILLS_WORK_SLUGS = new Set(["podcast-production"]);
+
+const VIDEO_POSTER_MAP: Record<string, string> = {
+  "/showreel-hero-4k.mp4": "/images/video-thumbs/thumb-showreel-hero.jpg",
+  "/showreel-video-4k-h264.mp4": "/images/video-thumbs/thumb-showreel-4k-h264.jpg",
+  "/showreel-4k-web.mp4": "/images/video-thumbs/thumb-showreel-4k-web.jpg",
+  "/showreel-1080p-fast.mp4": "/images/video-thumbs/thumb-showreel-1080p.jpg",
+  "/showreel-master.mp4": "/images/video-thumbs/thumb-showreel-master.jpg",
+  "/viyana-ganesha.mp4": "/images/video-thumbs/thumb-ganesha.jpg",
+  "/viyana-production-final-video.mp4": "/images/influencer-thumbs/inf-production.jpg",
+  "/viyana-commercial-reel.mp4": "/images/influencer-thumbs/inf-commercial.jpg",
+  "/final-output.mp4": "/images/influencer-thumbs/inf-final-output.jpg",
+  "/final-render-video-volpue.mp4": "/images/influencer-thumbs/inf-volpue.jpg",
+  "/2.mp4": "/images/influencer-thumbs/inf-runway.jpg",
+  "/videos/ROHITH AD-compressed.mp4": "/images/advertisement/thumb-rohith-ad.jpg",
+  "/videos/product-viyana-commercial-reel.mp4": "/images/product-shoot/thumbs/thumb-viyana-commercial.jpg",
+  "/videos/output video.mp4": "/images/product-shoot/thumbs/thumb-output-video.jpg",
+  "/videos/TRANSITION OUTPUT.mp4": "/images/model-shoot/thumbs/thumb-transition-output.jpg",
+};
+
 function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
+  if (EMPTY_MEDIA_WORK_SLUGS.has(project.slug) || EMPTY_FILMS_WORK_SLUGS.has(project.slug)) {
+    return [];
+  }
+
   const defaultPoster = project.thumbnail || (project.gallery && project.gallery[0]) || "/images/hero-poster.jpg";
 
   if (project.slug === "product-shoot") {
     return [
+      {
+        id: "product-makeup-reel",
+        title: "Luxury Cosmetics & Beauty Editorial Commercial",
+        tag: "Beauty & Cosmetics",
+        category: "Cosmetics",
+        src: "/videos/makeup reel.mp4",
+        poster: "/images/product-shoot/thumbs/thumb-makeup-reel.jpg",
+        badge: "01 / Beauty Film",
+        description:
+          "High-definition beauty and cosmetic commercial featuring tactile texture shots, studio rim lighting, and sleek brand pacing.",
+      },
+      {
+        id: "product-gifting-reel",
+        title: "Curated Luxury Gifting & Packaging Showcase",
+        tag: "Gifting Campaign",
+        category: "Packaging & Gifts",
+        src: "/videos/gifting.mp4",
+        poster: "/images/product-shoot/thumbs/thumb-gifting.jpg",
+        badge: "02 / Gifting Film",
+        description:
+          "Warm studio illumination and unboxing storytelling highlighting curated luxury gift sets, ribbons, and tactile product finishes.",
+      },
+      {
+        id: "product-model-campaign",
+        title: "Lifestyle Product & Model Campaign Motion",
+        tag: "Lifestyle Film",
+        category: "Commercial Ads",
+        src: "/videos/model 5.mp4",
+        poster: "/images/product-shoot/thumbs/thumb-model-5.jpg",
+        badge: "03 / Campaign Reel",
+        description:
+          "Seamless integration of talent and flagship product showcasing real-world styling, natural light transitions, and editorial motion.",
+      },
+      {
+        id: "product-studio-showcase",
+        title: "Signature Studio Product Cinema Master",
+        tag: "Product Cinema",
+        category: "Studio Motion",
+        src: "/videos/444 (1).mp4",
+        poster: "/images/product-shoot/thumbs/thumb-444.jpg",
+        badge: "04 / Studio Master",
+        description:
+          "Precision camera movement, crisp silhouette reflections, and dynamic studio framing engineered for high-converting digital ads.",
+      },
       {
         id: "jewellery-bts",
         title: "Behind The Scenes — Luxury Jewellery Production Breakdown",
         tag: "BTS Studio Breakdown",
         category: "Fine Jewellery",
         src: "/videos/product-jewellery-behind-the-scenes.mp4",
-        poster: "/images/product-shoot/10-antique-gold-bangles-sculptural.jpg",
-        badge: "01 / BTS Reel",
+        poster: "/images/product-shoot/thumbs/thumb-jewellery-bts.jpg",
+        badge: "05 / BTS Reel",
         description:
           "Exclusive BTS breakdown showing paper-tear styling, precision directional lighting, and mannequin hand composition in Bangalore.",
       },
@@ -65,8 +149,8 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
         tag: "Commercial Film",
         category: "Fine Jewellery",
         src: "/videos/product-jewellery-oole-commercial.mp4",
-        poster: "/images/product-shoot/11-pearl-butterfly-gold-chain-nest.jpg",
-        badge: "02 / Fine Jewellery",
+        poster: "/images/product-shoot/thumbs/thumb-jewellery-oole.jpg",
+        badge: "06 / Fine Jewellery",
         description:
           "Artisanal gold metallurgy, egg nest conceptual still life, and luxury ring details engineered for social conversion.",
       },
@@ -76,32 +160,32 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
         tag: "Kitchenware Film",
         category: "Commercial Ads",
         src: "/videos/product-chopping-board.mp4",
-        poster: "/images/product-shoot/01-melanex-serum.jpg",
-        badge: "03 / Tactile Kitchenware",
+        poster: "/images/product-shoot/thumbs/thumb-chopping-board.jpg",
+        badge: "07 / Tactile Kitchenware",
         description:
           "Dynamic studio lighting, organic wood grain textures, and tactile commercial pacing for premium cookware.",
       },
       {
-        id: "commercial-render",
-        title: "Product Motion & Macro Studio Render",
-        tag: "Motion & CGI",
-        category: "3D Motion",
-        src: "/videos/product-commercial-render.mp4",
-        poster: "/images/product-shoot/03-dewexa-cloud-cream.jpg",
-        badge: "04 / 3D Macro Motion",
+        id: "product-heritage-bangle-reel",
+        title: "Antique Temple Jewellery — Gold Bangle Commercial",
+        tag: "Heritage Jewellery",
+        category: "Fine Jewellery",
+        src: "/videos/product-viyana-commercial-reel.mp4",
+        poster: "/images/product-shoot/thumbs/thumb-viyana-commercial.jpg",
+        badge: "08 / Heritage Jewellery",
         description:
-          "High-contrast studio lighting highlighting product silhouettes, glass reflections, and cinematic brand pacing.",
+          "Warm golden rim lighting and macro jewellery cinematography highlighting handcrafted temple gold bangles on carved heritage surfaces.",
       },
       {
-        id: "final-output",
-        title: "Luxury Product Commercial & Visual Motion Master",
-        tag: "Commercial Master",
-        category: "Product Cinema",
-        src: "/videos/product-final-output.mp4",
-        poster: "/images/product-shoot/06-genex-serum.jpg",
-        badge: "05 / Commercial Master",
+        id: "product-triadic-output",
+        title: "Triadic Stainless Steel — Product Commercial Master",
+        tag: "Triadic Commercial",
+        category: "Kitchenware",
+        src: "/videos/output video.mp4",
+        poster: "/images/product-shoot/thumbs/thumb-output-video.jpg",
+        badge: "09 / Triadic Kitchenware",
         description:
-          "High-fidelity cinema lighting, crisp packaging reflections, and rhythmic commercial pacing engineered for luxury conversion.",
+          "Brushed steel specular highlights, tactile product reveal framing, and sharp studio commercial pacing for Triadic cookware.",
       },
     ];
   }
@@ -114,7 +198,7 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
         tag: "Creator Showcase",
         category: "Influencer Shoot",
         src: "/final-output.mp4",
-        poster: "/reel-01-poster.jpg",
+        poster: "/images/influencer-thumbs/inf-final-output.jpg",
         badge: "01 / Featured Reel",
         description:
           "High-retention 9:16 vertical cuts and cinematic 4K creator storytelling engineered to capture attention on Instagram feeds.",
@@ -125,7 +209,7 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
         tag: "Lifestyle Motion",
         category: "Influencer Shoot",
         src: "/final-render-video-volpue.mp4",
-        poster: "/reel-02-poster.jpg",
+        poster: "/images/influencer-thumbs/inf-volpue.jpg",
         badge: "02 / Creator Cinema",
         description:
           "Trend-conscious color grading and visual rhythm engineered to captivate social feeds and maximize audience retention.",
@@ -136,7 +220,7 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
         tag: "Fashion Reel",
         category: "Influencer Shoot",
         src: "/viyana-commercial-reel.mp4",
-        poster: "/images/model-shoot/01-emerald-saree-model.jpg",
+        poster: "/images/influencer-thumbs/inf-commercial.jpg",
         badge: "03 / Brand Collab",
         description:
           "Dynamic model movement and sculpted lighting for viral creator content and brand campaigns.",
@@ -147,7 +231,7 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
         tag: "Viral Style",
         category: "Influencer Shoot",
         src: "/viyana-production-final-video.mp4",
-        poster: "/images/model-shoot/02-black-sequin-saree.jpg",
+        poster: "/images/influencer-thumbs/inf-production.jpg",
         badge: "04 / Viral Style",
         description:
           "Fluid high-fashion posing movement and beauty grades engineered for audience retention.",
@@ -158,7 +242,7 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
         tag: "Editorial Cut",
         category: "Influencer Shoot",
         src: "/2.mp4",
-        poster: "/images/model-shoot/03-temple-heritage-pose.jpg",
+        poster: "/images/influencer-thumbs/inf-runway.jpg",
         badge: "05 / Runway Cut",
         description:
           "Sculpted directional key lighting and rhythmic creator motion crafted for international talent comp cards.",
@@ -174,7 +258,7 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
         tag: "Editorial Reel",
         category: "Model Portfolio",
         src: "/viyana-production-final-video.mp4",
-        poster: project.gallery[0] || defaultPoster,
+        poster: "/images/influencer-thumbs/inf-production.jpg",
         badge: "01 / Fashion Reel",
         description:
           "Sculpted key lighting, fluid high-fashion posing movement, and cinematic beauty grades for talent comp cards.",
@@ -185,37 +269,21 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
         tag: "Commercial Runway",
         category: "Studio Motion",
         src: "/viyana-commercial-reel.mp4",
-        poster: project.gallery[1] || defaultPoster,
+        poster: "/images/influencer-thumbs/inf-commercial.jpg",
         badge: "02 / Commercial Runway",
         description:
           "Dynamic model movement and directional key strobe lighting designed for international casting and brand campaigns.",
       },
-    ];
-  }
-
-  if (project.slug === "commercial-ads") {
-    return [
       {
-        id: "comm-ad-1",
-        title: "National Broadcast Commercial & TVC Master",
-        tag: "Broadcast TVC",
-        category: "Commercial Film",
-        src: "/viyana-commercial-reel.mp4",
-        poster: project.gallery[0] || defaultPoster,
-        badge: "01 / Broadcast TVC",
+        id: "model-transition-output",
+        title: "Editorial Model Transformation & Transition Reel",
+        tag: "Model Transition",
+        category: "Beauty & Fashion",
+        src: "/videos/TRANSITION OUTPUT.mp4",
+        poster: "/images/model-shoot/thumbs/thumb-transition-output.jpg",
+        badge: "03 / Transition Cut",
         description:
-          "Full-scale commercial production crafted to bring brand stories to life with cinematic visuals and high-impact pacing.",
-      },
-      {
-        id: "comm-ad-2",
-        title: "Cinematic Brand Campaign & Commercial Cinema",
-        tag: "Brand Cinema",
-        category: "Brand Master",
-        src: "/showreel-hero-4k.mp4",
-        poster: project.gallery[1] || defaultPoster,
-        badge: "02 / Brand Cinema",
-        description:
-          "Dynamic camera movement, theatrical lighting design, and professional ACEScc color grading.",
+          "High-energy styling transformation cut combining crisp beat-matched match cuts, hair & makeup glamour lighting, and social pacing.",
       },
     ];
   }
@@ -229,7 +297,7 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
         category: "Podcast Studio",
         src: "/showreel-video-4k-h264.mp4",
         youtubeId: project.youtubeVideoId,
-        poster: project.gallery[0] || defaultPoster,
+        poster: "/images/video-thumbs/thumb-showreel-4k-h264.jpg",
         badge: "01 / Podcast Master",
         description:
           "Multi-camera 4K dynamic switching, broadcast Shure SM7B acoustic audio processing, and high-retention vertical clips.",
@@ -237,99 +305,18 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
     ];
   }
 
-  if (project.slug === "vertical-series") {
-    return [
-      {
-        id: "vertical-1",
-        title: "High-Retention Vertical Cinema Series Master",
-        tag: "Vertical 9:16",
-        category: "Vertical Series",
-        src: "/final-output.mp4",
-        poster: project.gallery[0] || defaultPoster,
-        badge: "01 / Vertical Master",
-        description:
-          "Native 9:16 vertical storytelling crafted with cinematic optics, rapid episode pacing, and cliffhanger retention.",
-      },
-      {
-        id: "vertical-2",
-        title: "Episodic Social Drama & Vertical Motion",
-        tag: "Social Drama",
-        category: "Vertical Series",
-        src: "/viyana-production-final-video.mp4",
-        poster: project.gallery[1] || defaultPoster,
-        badge: "02 / Episodic Drama",
-        description:
-          "Compelling character close-ups and smartphone-native compositions engineered for bingeable retention.",
-      },
-    ];
-  }
-
   if (project.slug === "advertisement") {
     return [
       {
-        id: "ad-1",
-        title: "High-Conversion Digital Advertisement & TVC Campaign",
-        tag: "Commercial Master",
+        id: "ad-rohith-worexa",
+        title: "Worexa Technologies — Brand Advertisement Film",
+        tag: "Brand Commercial",
         category: "Advertisement",
-        src: "/viyana-commercial-reel.mp4",
-        poster: project.gallery[0] || defaultPoster,
-        badge: "01 / Digital TVC",
+        src: "/videos/ROHITH AD-compressed.mp4",
+        poster: "/images/advertisement/thumb-rohith-ad.jpg",
+        badge: "01 / Brand Ad",
         description:
-          "Data-driven visual hooks, rhythmic pacing, and striking cinematography engineered for measurable brand performance.",
-      },
-      {
-        id: "ad-2",
-        title: "Visual Brand Campaign Commercial",
-        tag: "Brand Film",
-        category: "Brand Campaign",
-        src: "/final-output.mp4",
-        poster: project.gallery[1] || defaultPoster,
-        badge: "02 / Campaign Master",
-        description:
-          "High-impact visuals and emotional narrative built to drive conversion and long-term brand equity.",
-      },
-    ];
-  }
-
-  if (project.slug === "cinematic-content-shoot") {
-    return [
-      {
-        id: "cinema-1",
-        title: "Cinematic Brand Narrative & Large-Format Visuals",
-        tag: "Cinematic Reel",
-        category: "Content Cinema",
-        src: "/showreel-hero-4k.mp4",
-        poster: project.gallery[0] || defaultPoster,
-        badge: "01 / Cinema Master",
-        description:
-          "High-end cinema camera workflow capturing raw emotion, textured natural light, and atmospheric storytelling.",
-      },
-      {
-        id: "cinema-2",
-        title: "Atmospheric Visual Storytelling Master",
-        tag: "Visual Story",
-        category: "Content Film",
-        src: "/website-video-2.mp4",
-        poster: project.gallery[1] || defaultPoster,
-        badge: "02 / Visual Story",
-        description:
-          "Deliberate framing, organic camera movement, and filmic color science crafted for visionary brands.",
-      },
-    ];
-  }
-
-  if (project.slug === "graphic-design-and-visual-identity") {
-    return [
-      {
-        id: "graphic-1",
-        title: "3D Brand Motion & Comprehensive Visual Identity",
-        tag: "3D Motion",
-        category: "Visual Identity",
-        src: "/videos/product-commercial-render.mp4",
-        poster: project.gallery[0] || defaultPoster,
-        badge: "01 / Visual Identity",
-        description:
-          "Bespoke typography, 3D motion systems, and brand guidelines engineered for luxury brand equity.",
+          "High-impact corporate brand advertisement crafted for Worexa Technologies with crisp visual pacing and executive narrative.",
       },
     ];
   }
@@ -342,7 +329,7 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
         tag: "Studio Tour",
         category: "Studio Rental",
         src: "/showreel-video-4k-h264.mp4",
-        poster: project.gallery[0] || defaultPoster,
+        poster: "/images/video-thumbs/thumb-showreel-4k-h264.jpg",
         badge: "01 / Studio Space",
         description:
           "Fully equipped production soundstage in Bangalore with Aputure/Profoto lighting grid, cyclorama wall, and client amenities.",
@@ -361,7 +348,7 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
         tag: project.deliverableType || "Commercial Film",
         category: project.category,
         src: vSrc,
-        poster: project.gallery[idx] || defaultPoster,
+        poster: VIDEO_POSTER_MAP[vSrc] || project.gallery[idx] || defaultPoster,
         badge: `0${idx + 1} / Reel`,
         description: project.description,
       });
@@ -373,7 +360,7 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
       tag: project.deliverableType || "Commercial Master",
       category: project.category,
       src: project.video,
-      poster: defaultPoster,
+      poster: VIDEO_POSTER_MAP[project.video] || defaultPoster,
       badge: "01 / Commercial Master",
       description: project.description,
     });
@@ -384,7 +371,7 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
       tag: project.deliverableType || "Brand Film",
       category: project.category,
       src: "/showreel-hero-4k.mp4",
-      poster: defaultPoster,
+      poster: "/images/video-thumbs/thumb-showreel-hero.jpg",
       badge: "01 / Featured Film",
       description: project.description,
     });
@@ -394,6 +381,105 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
 }
 
 export function getProjectCinemaStills(project: Project): CinemaStillItem[] {
+  if (EMPTY_MEDIA_WORK_SLUGS.has(project.slug) || EMPTY_STILLS_WORK_SLUGS.has(project.slug)) {
+    return [];
+  }
+
+  if (project.slug === "graphic-design-and-visual-identity") {
+    return [
+      {
+        id: "gd-prod-01",
+        title: "Antique Gold Bangles Campaign Frame",
+        category: "Product Shoot",
+        tag: "Visual Identity",
+        image: "/images/product-shoot/10-antique-gold-bangles-sculptural.jpg",
+        alt: "Antique gold bangles editorial product still",
+        description: "Editorial product campaign frame crafted for luxury brand visual systems.",
+      },
+      {
+        id: "gd-prod-02",
+        title: "Melanex Serum Studio Still",
+        category: "Product Shoot",
+        tag: "Packaging & Look",
+        image: "/images/product-shoot/01-melanex-serum.jpg",
+        alt: "Melanex skincare serum campaign photography",
+        description: "Clean skincare formulation still with calibrated studio key lighting.",
+      },
+      {
+        id: "gd-prod-03",
+        title: "Heritage Gold Necklace Study",
+        category: "Product Shoot",
+        tag: "Jewellery Design",
+        image: "/images/product-shoot/07-antique-gold-necklace-chess.jpg",
+        alt: "Antique temple gold necklace editorial composition",
+        description: "Crafted fine jewellery campaign still highlighting surface filigree.",
+      },
+      {
+        id: "gd-prod-04",
+        title: "Luxury Skincare Bottle Composition",
+        category: "Product Shoot",
+        tag: "Editorial Campaign",
+        image: "/images/product-shoot/06-luxury-skincare-composition.jpg",
+        alt: "Clinical luxury skincare dropper and bottle composition",
+        description: "Crisp packaging study sculpted for digital billboards and brand kits.",
+      },
+      {
+        id: "gd-prod-05",
+        title: "Pearl Butterfly Fine Gold Chain",
+        category: "Product Shoot",
+        tag: "Conceptual Still",
+        image: "/images/product-shoot/11-pearl-butterfly-gold-chain-nest.jpg",
+        alt: "Fine gold link chain with mother-of-pearl butterflies",
+        description: "Conceptual still life crafted for campaign print and digital lookbooks.",
+      },
+      {
+        id: "gd-model-01",
+        title: "Emerald Saree Model Editorial",
+        category: "Model Portfolio",
+        tag: "Lookbook",
+        image: "/images/model-shoot/01-emerald-saree-model.jpg",
+        alt: "Model in emerald silk saree architectural portrait",
+        description: "Classic handloom editorial lookbook portrait crafted for brand campaigns.",
+      },
+      {
+        id: "gd-model-02",
+        title: "Midnight Sequin Saree Editorial",
+        category: "Model Portfolio",
+        tag: "Fashion Editorial",
+        image: "/images/model-shoot/DSC06200 .jpg",
+        alt: "Editorial fashion portrait in midnight gold-bordered saree",
+        description: "High-contrast studio directional light crafted for fashion posters.",
+      },
+      {
+        id: "gd-model-03",
+        title: "Crimson Heritage Jewellery Portrait",
+        category: "Model Portfolio",
+        tag: "Editorial Pose",
+        image: "/images/model-shoot/IMG_0656 .jpg",
+        alt: "Traditional heritage portrait in crimson silk saree with temple gold jewellery",
+        description: "Rich heritage color palette tailored for campaign lookbooks.",
+      },
+      {
+        id: "gd-model-04",
+        title: "Studio Fashion Frame 04",
+        category: "Model Portfolio",
+        tag: "Comp Card",
+        image: "/images/model-shoot/DSC017321.jpg",
+        alt: "Editorial studio model portrait frame 04",
+        description: "Calibrated beauty lighting for campaign posters and digital lookbooks.",
+      },
+      {
+        id: "gd-model-05",
+        title: "Lavender Silk Drape Portrait",
+        category: "Model Portfolio",
+        tag: "Visual Identity",
+        image: "/images/model-shoot/IMG_0833.jpg",
+        alt: "High-fashion model portrait in lavender tissue silk saree",
+        description: "Clean high-fashion framing ready for multi-platform brand design.",
+      },
+    ];
+  }
+
   if (project.slug === "product-shoot") {
     return [
       {
@@ -939,7 +1025,11 @@ export function UniversalWorkCinemaPage({
   const stills = getProjectCinemaStills(project);
 
   const [selectedVideoIdx, setSelectedVideoIdx] = useState<number | null>(null);
+  const [isVideoBuffering, setIsVideoBuffering] = useState(false);
+  const [videoError, setVideoError] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const toMediaUrl = (url?: string) => (url && url.startsWith("/") ? encodeURI(url) : url || "");
 
   // Inquiry Form States
   const [inquiry, setInquiry] = useState({ name: "", email: "", phone: "", message: "" });
@@ -995,6 +1085,11 @@ export function UniversalWorkCinemaPage({
             body: JSON.stringify(payload),
           });
 
+          const contentType = fetchRes.headers.get("content-type") || "";
+          if (!contentType.includes("application/json")) {
+            continue;
+          }
+
           if (fetchRes.ok) {
             response = fetchRes;
             break;
@@ -1025,13 +1120,14 @@ export function UniversalWorkCinemaPage({
           try {
             const fallbackRes = await fetch(`http://${hostname}:3001/api/contact`, {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
               body: JSON.stringify(payload),
             });
 
-            if (fallbackRes.ok) {
+            const fallbackType = fallbackRes.headers.get("content-type") || "";
+            if (fallbackRes.ok && fallbackType.includes("application/json")) {
               response = fallbackRes;
-            } else {
+            } else if (fallbackType.includes("application/json")) {
               try {
                 const errData = (await fallbackRes.json()) as { error?: string };
                 if (errData?.error) lastErrorMessage = errData.error;
@@ -1103,7 +1199,7 @@ export function UniversalWorkCinemaPage({
   }, [lightboxIndex, selectedVideoIdx, stills.length, films.length]);
 
   return (
-    <main className="bg-[#050505] text-[#f5f3ee] min-h-screen selection:bg-amber-400 selection:text-black overflow-x-hidden font-sans">
+    <main className="bg-[#fbfaf8] text-[#20201e] min-h-screen selection:bg-[#111827] selection:text-white overflow-x-hidden font-sans">
       <SEO
         title={project.seo?.metaTitle || `${project.title} | Viyana Productions`}
         description={project.seo?.metaDescription || project.description}
@@ -1120,11 +1216,7 @@ export function UniversalWorkCinemaPage({
       <Navbar />
 
       {/* 1. HERO: FIRST KEEP TITLE AND LITTLE CONTENT WHAT IS THERE THAT ONLY */}
-      <section className="relative pt-28 sm:pt-36 pb-12 sm:pb-16 px-4 sm:px-8 lg:px-16 border-b border-white/[0.08] overflow-hidden">
-        {/* Subtle ambient golden atmospheric glow */}
-        <div className="absolute top-0 right-1/4 w-[550px] h-[550px] bg-gradient-to-br from-amber-500/10 via-amber-700/5 to-transparent blur-[140px] pointer-events-none rounded-full" />
-        <div className="absolute top-1/3 left-10 w-[400px] h-[400px] bg-gradient-to-tr from-purple-500/5 via-transparent to-transparent blur-[120px] pointer-events-none rounded-full" />
-
+      <section className="relative pt-28 sm:pt-36 pb-12 sm:pb-16 px-4 sm:px-8 lg:px-16 bg-[#fbfaf8] border-b border-[#e7e6e2] overflow-hidden">
         <div className="container mx-auto max-w-6xl relative z-10">
           {/* Eyebrow */}
           <div className="eyebrow mb-4">
@@ -1135,137 +1227,124 @@ export function UniversalWorkCinemaPage({
           </div>
 
           {/* Title First */}
-          <h1 className="section-title text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-normal tracking-tight text-white mb-4">
+          <h1 className="page-title mb-4">
             {project.title}
             <em>.</em>
           </h1>
 
           {/* Little Content What Is There That Only */}
-          <p className="section-note text-base sm:text-lg max-w-3xl leading-relaxed">
+          <p className="section-note text-base sm:text-lg max-w-3xl leading-relaxed text-[#4b5563]">
             {project.description}
           </p>
         </div>
       </section>
 
-      {/* 2. SECTION 1: VIDEOS (3, 3 IN A ROW) */}
-      <section id="cinema-films" className="py-16 sm:py-20 px-4 sm:px-8 lg:px-16 bg-[#050507] relative border-b border-white/10">
-        <div className="container mx-auto max-w-6xl space-y-10">
-          {/* Section Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
-            <div>
-              <div className="eyebrow mb-2">
-                <span className="eyebrow-bullet" />
-                <span>COMMERCIAL MOTION &amp; FILMS</span>
-              </div>
-              <h2 className="section-title text-2xl sm:text-4xl lg:text-5xl">
+      {/* 2. SECTION 1: VIDEOS (3, 3 IN A ROW — OR EMBEDDED YOUTUBE + INSTAGRAM PODCAST SHOWCASE) */}
+      {(project.slug === "podcast-production" || films.length > 0) && (
+        <section id="cinema-films" className="py-16 sm:py-20 px-4 sm:px-8 lg:px-16 bg-white relative border-b border-[#e7e6e2]">
+          <div className="container mx-auto max-w-6xl space-y-10">
+            {/* Section Heading Only */}
+            <div className="border-b border-[#e7e6e2] pb-6">
+              <h2 className="section-title">
                 Featured <em>Films.</em>
               </h2>
             </div>
-            <p className="section-note text-sm max-w-md">
-              From behind-the-scenes breakdown to 4K commercial broadcast masters, each film is shot with razor-sharp glass and cinematic lighting.
-            </p>
-          </div>
 
-          {/* 3, 3 in a Row Videos Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {films.map((film, idx) => (
-              <div
-                key={film.id || idx}
-                onClick={() => setSelectedVideoIdx(idx)}
-                className="group rounded-2xl overflow-hidden bg-white/[0.02] border border-white/10 hover:border-amber-400/60 transition-all duration-300 hover:shadow-[0_15px_35px_rgba(0,0,0,0.8),0_0_20px_rgba(251,191,36,0.15)] flex flex-col cursor-pointer"
-              >
-                {/* 16:9 Video Aspect Ratio Frame */}
-                <div className="relative aspect-video w-full overflow-hidden bg-black flex items-center justify-center">
-                  <img
-                    src={film.poster}
-                    alt={film.title}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                    <span className="w-12 h-12 rounded-full bg-white/20 group-hover:bg-amber-400 group-hover:text-black text-white border border-white/30 backdrop-blur-md flex items-center justify-center transition-all duration-300 shadow-xl group-hover:scale-110">
-                      <Play size={18} className="fill-current ml-0.5" />
-                    </span>
+            {project.slug === "podcast-production" ? (
+              <PodcastEmbedsSection />
+            ) : (
+              /* 3, 3 in a Row Video-Only Grid */
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                {films.map((film, idx) => (
+                  <div
+                    key={film.id || idx}
+                    onClick={() => {
+                      setVideoError(false);
+                      setIsVideoBuffering(true);
+                      setSelectedVideoIdx(idx);
+                    }}
+                    className="group rounded-2xl overflow-hidden bg-white border border-[#e7e6e2] hover:border-[#ca8a04] transition-all duration-300 shadow-sm hover:shadow-xl cursor-pointer"
+                  >
+                    {/* Portrait/Clip Frame with Real Video Frame Thumbnail */}
+                    <div className="relative aspect-[4/5] w-full overflow-hidden bg-black flex items-center justify-center">
+                      <img
+                        src={toMediaUrl(film.poster)}
+                        alt={film.title}
+                        loading={idx < 6 ? "eager" : "lazy"}
+                        decoding="async"
+                        className="w-full h-full object-cover object-[center_20%] group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-black/15 group-hover:bg-black/5 transition-colors flex items-center justify-center">
+                        <span className="w-14 h-14 rounded-full bg-black/55 group-hover:bg-amber-400 group-hover:text-black text-white border border-white/40 backdrop-blur-md flex items-center justify-center transition-all duration-300 shadow-2xl group-hover:scale-110">
+                          <Play size={20} className="fill-current ml-0.5" />
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <span className="absolute top-3 left-3 text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-white/90">
-                    0{idx + 1} · {film.tag}
-                  </span>
-                </div>
-
-                {/* Caption Meta */}
-                <div className="p-4 sm:p-5 space-y-1.5 bg-[#0c0c10] border-t border-white/10 flex-1 flex flex-col justify-between">
-                  <div>
-                    <span className="text-[10px] font-mono text-amber-400/90 uppercase tracking-wider block mb-1">
-                      {film.category}
-                    </span>
-                    <h3 className="font-serif text-lg font-medium text-white group-hover:text-amber-300 transition-colors line-clamp-1">
-                      {film.title}
-                    </h3>
-                  </div>
-                  <p className="section-note text-xs text-white/70 line-clamp-2 pt-1 font-light">
-                    {film.description}
-                  </p>
-                </div>
+                ))}
               </div>
-            ))}
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 3. SECTION 2: IMAGES (SAME FORMAT: 3, 3 IN A ROW) */}
-      <section id="stills-catalog" className="py-16 sm:py-20 px-4 sm:px-8 lg:px-16 bg-[#070709] relative border-b border-white/10">
-        <div className="container mx-auto max-w-6xl space-y-10">
-          {/* Section Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
-            <div>
-              <div className="eyebrow mb-2">
-                <span className="eyebrow-bullet" />
-                <span>HIGH-RESOLUTION CATALOG</span>
-              </div>
-              <h2 className="section-title text-2xl sm:text-4xl lg:text-5xl">
-                Editorial <em>Stills.</em>
-              </h2>
-            </div>
-            <p className="section-note text-sm max-w-md">
-              Pin-sharp macro glass, cinematic color science, and calibrated lighting workflow. Tap any photo to expand into fullscreen.
-            </p>
-          </div>
-
-          {/* 3, 3 in a Row Images Grid (Clean Image Only Cards) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {stills.map((still, idx) => (
-              <div
-                key={still.id || idx}
-                onClick={() => setLightboxIndex(idx)}
-                className="group rounded-2xl overflow-hidden bg-white/[0.02] border border-white/10 hover:border-amber-400/60 transition-all duration-300 hover:shadow-[0_15px_35px_rgba(0,0,0,0.8),0_0_20px_rgba(251,191,36,0.15)] flex flex-col cursor-pointer"
-              >
-                {/* Image Container with 4:5 Aspect Ratio */}
-                <div className="relative aspect-[4/5] w-full overflow-hidden bg-black/60 flex items-center justify-center p-3">
-                  <img
-                    src={still.image}
-                    alt={still.alt}
-                    loading="lazy"
-                    className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-                  />
-
-                  {/* Category Pill Tag */}
-                  <span className="absolute top-3 left-3 text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-white/90">
-                    {still.category}
-                  </span>
-
-                  {/* Zoom Icon Hover Overlay */}
-                  <span className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-black/80 group-hover:bg-amber-400 group-hover:text-black text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all duration-300 shadow-lg">
-                    <ArrowUpRight size={16} />
-                  </span>
+      {stills.length > 0 && (
+        <section id="stills-catalog" className="py-16 sm:py-20 px-4 sm:px-8 lg:px-16 bg-[#fbfaf8] relative border-b border-[#e7e6e2]">
+          <div className="container mx-auto max-w-6xl space-y-10">
+            {/* Section Header */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#e7e6e2] pb-6">
+              <div>
+                <div className="eyebrow mb-2">
+                  <span className="eyebrow-bullet" />
+                  <span>HIGH-RESOLUTION CATALOG</span>
                 </div>
+                <h2 className="section-title">
+                  Editorial <em>Stills.</em>
+                </h2>
               </div>
-            ))}
+              <p className="section-note text-sm max-w-md text-[#4b5563]">
+                Pin-sharp macro glass, cinematic color science, and calibrated lighting workflow. Tap any photo to expand into fullscreen.
+              </p>
+            </div>
+
+            {/* 3, 3 in a Row Images Grid (Clean Image Only Cards) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+              {stills.map((still, idx) => (
+                <div
+                  key={still.id || idx}
+                  onClick={() => setLightboxIndex(idx)}
+                  className="group rounded-2xl overflow-hidden bg-white border border-[#e7e6e2] hover:border-[#ca8a04] transition-all duration-300 shadow-sm hover:shadow-xl flex flex-col cursor-pointer"
+                >
+                  {/* Image Container with 4:5 Aspect Ratio */}
+                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#f4f3f0] flex items-center justify-center p-3">
+                    <img
+                      src={toMediaUrl(still.image)}
+                      alt={still.alt}
+                      loading={idx < 6 ? "eager" : "lazy"}
+                      decoding="async"
+                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                    />
+
+                    {/* Category Pill Tag */}
+                    <span className="absolute top-3 left-3 text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-white/90">
+                      {still.category}
+                    </span>
+
+                    {/* Zoom Icon Hover Overlay */}
+                    <span className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-black/80 group-hover:bg-amber-400 group-hover:text-black text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all duration-300 shadow-lg">
+                      <ArrowUpRight size={16} />
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 4. SECTION 3: CONTACT FORM DIRECTLY AFTER IMAGES (PORTFOLIO DESIGN STYLE) */}
-      <section id="book-shoot" className="py-16 sm:py-24 px-4 sm:px-8 lg:px-16 bg-[#060608] relative border-b border-white/10">
+      <section id="book-shoot" className="py-16 sm:py-24 px-4 sm:px-8 lg:px-16 bg-[#f4f3f0] relative border-b border-[#e7e6e2]">
         <div className="container mx-auto max-w-6xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             {/* Left: Studio Direct Desks & Info */}
@@ -1275,10 +1354,10 @@ export function UniversalWorkCinemaPage({
                   <span className="eyebrow-bullet" />
                   <span>PROJECT INQUIRY</span>
                 </div>
-                <h2 className="section-title text-3xl sm:text-4xl lg:text-5xl leading-tight mb-4">
+                <h2 className="section-title mb-4">
                   Start Your <em>Campaign.</em>
                 </h2>
-                <p className="section-note text-sm sm:text-base leading-relaxed">
+                <p className="section-note text-sm sm:text-base leading-relaxed text-[#4b5563]">
                   Let us craft unforgettable stills and cinematic films for your brand. Reach out to our Bangalore studio directly or submit a project brief below.
                 </p>
               </div>
@@ -1286,44 +1365,44 @@ export function UniversalWorkCinemaPage({
               {/* Direct Info Desks */}
               <div className="space-y-3 pt-2">
                 {/* Email */}
-                <div className="flex items-center justify-between p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/10 transition-all">
+                <div className="flex items-center justify-between p-3.5 rounded-xl bg-white hover:border-[#111827] border border-[#e7e6e2] shadow-sm transition-all">
                   <a
                     href="mailto:info@viyana.productions"
                     className="flex items-center gap-3 min-w-0"
                   >
-                    <Mail className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span className="text-xs sm:text-sm font-mono text-white truncate">
+                    <Mail className="w-4 h-4 text-[#ca8a04] shrink-0" />
+                    <span className="text-xs sm:text-sm font-mono text-[#111827] truncate">
                       info@viyana.productions
                     </span>
                   </a>
                   <button
                     type="button"
                     onClick={() => handleCopy("info@viyana.productions", "email")}
-                    className="p-1.5 rounded-lg hover:bg-white/10 text-white/50 hover:text-white transition-colors cursor-pointer shrink-0 ml-2"
+                    className="p-1.5 rounded-lg hover:bg-neutral-100 text-[#6b7280] hover:text-[#111827] transition-colors cursor-pointer shrink-0 ml-2"
                     title="Copy Email"
                   >
-                    {copiedEmail ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+                    {copiedEmail ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
                   </button>
                 </div>
 
                 {/* Phone */}
-                <div className="flex items-center justify-between p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/10 transition-all">
+                <div className="flex items-center justify-between p-3.5 rounded-xl bg-white hover:border-[#111827] border border-[#e7e6e2] shadow-sm transition-all">
                   <a
                     href="tel:+919187233615"
                     className="flex items-center gap-3 min-w-0"
                   >
-                    <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span className="text-xs sm:text-sm font-mono text-white truncate">
+                    <Phone className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span className="text-xs sm:text-sm font-mono text-[#111827] truncate">
                       +91 91872 33615
                     </span>
                   </a>
                   <button
                     type="button"
                     onClick={() => handleCopy("+919187233615", "phone")}
-                    className="p-1.5 rounded-lg hover:bg-white/10 text-white/50 hover:text-white transition-colors cursor-pointer shrink-0 ml-2"
+                    className="p-1.5 rounded-lg hover:bg-neutral-100 text-[#6b7280] hover:text-[#111827] transition-colors cursor-pointer shrink-0 ml-2"
                     title="Copy Phone"
                   >
-                    {copiedPhone ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+                    {copiedPhone ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
                   </button>
                 </div>
 
@@ -1332,18 +1411,18 @@ export function UniversalWorkCinemaPage({
                   href="https://www.google.com/maps?cid=13843918391266491417&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAMYASAF&hl=en&gl=IN&source=embed"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group block p-4 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/10 transition-all"
+                  className="group block p-4 rounded-xl bg-white hover:border-[#111827] border border-[#e7e6e2] shadow-sm transition-all"
                 >
                   <div className="flex items-center justify-between mb-1.5">
                     <div className="flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-amber-400" />
-                      <span className="text-xs font-mono uppercase tracking-wider text-white">
+                      <MapPin className="w-4 h-4 text-[#ca8a04]" />
+                      <span className="text-xs font-mono uppercase tracking-wider text-[#111827] font-semibold">
                         Bengaluru Studio HQ
                       </span>
                     </div>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-white/50 group-hover:text-white transition-colors" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#6b7280] group-hover:text-[#111827] transition-colors" />
                   </div>
-                  <p className="text-xs text-white/60 leading-relaxed font-sans">
+                  <p className="text-xs text-[#4b5563] leading-relaxed font-sans">
                     4th Floor, Gopalan Workspace, Kathriguppe Main Rd, 3rd Phase, Banashankari 3rd Stage, Bengaluru 560085
                   </p>
                 </a>
@@ -1351,7 +1430,7 @@ export function UniversalWorkCinemaPage({
             </div>
 
             {/* Right: High-Impact Luxury Form Card */}
-            <div className="lg:col-span-7 bg-white text-neutral-900 p-6 sm:p-9 md:p-10 rounded-2xl sm:rounded-3xl border border-white shadow-[0_25px_70px_rgba(0,0,0,0.65),0_0_50px_rgba(255,255,255,0.08)] relative overflow-hidden">
+            <div className="lg:col-span-7 bg-white text-neutral-900 p-6 sm:p-9 md:p-10 rounded-2xl sm:rounded-3xl border border-[#e7e6e2] shadow-lg relative overflow-hidden">
               {inquirySubmitted ? (
                 <div className="py-10 text-center space-y-4">
                   <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl font-bold">
@@ -1378,20 +1457,20 @@ export function UniversalWorkCinemaPage({
                 </div>
               ) : (
                 <form onSubmit={handleInquirySubmit} className="space-y-4 relative z-10">
-                  <div className="space-y-1.5 border-b border-neutral-200 pb-4">
-                    <span className="text-[11px] font-mono uppercase tracking-[0.25em] text-neutral-500 block font-semibold">
+                  <div className="space-y-1.5 border-b border-[#e7e6e2] pb-4">
+                    <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#55534e] block font-semibold">
                       INQUIRE FOR {project.title.toUpperCase()}
                     </span>
-                    <h3 className="text-2xl font-serif font-bold uppercase text-neutral-900">
-                      Start Your Campaign
+                    <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">
+                      Start Your <em>Campaign.</em>
                     </h3>
-                    <p className="text-xs text-neutral-600 font-sans">
+                    <p className="text-xs text-[#4b5563] font-sans">
                       Let us craft unforgettable stills and cinematic films for your brand.
                     </p>
                   </div>
 
-                  <label className="block space-y-1.5">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-700">
+                  <label className="block rounded-2xl bg-[#fbfaf8] border border-[#e7e6e2] focus-within:bg-white focus-within:border-[#111827] focus-within:ring-2 focus-within:ring-[#111827]/10 px-4 py-2.5 transition-all cursor-text">
+                    <span className="block text-[10px] font-mono uppercase tracking-[0.14em] text-[#6b7280] font-semibold mb-1">
                       Name *
                     </span>
                     <input
@@ -1400,14 +1479,13 @@ export function UniversalWorkCinemaPage({
                       value={inquiry.name}
                       onChange={(e) => setInquiry({ ...inquiry, name: e.target.value })}
                       required
-                      className="w-full rounded-xl border border-neutral-300 bg-neutral-50 px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:bg-white focus:outline-none transition-all font-sans"
-                      placeholder="Your full name"
+                      className="w-full bg-transparent text-base sm:text-sm font-sans font-medium text-[#111827] focus:outline-none"
                     />
                   </label>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <label className="block space-y-1.5">
-                      <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-700">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <label className="block rounded-2xl bg-[#fbfaf8] border border-[#e7e6e2] focus-within:bg-white focus-within:border-[#111827] focus-within:ring-2 focus-within:ring-[#111827]/10 px-4 py-2.5 transition-all cursor-text">
+                      <span className="block text-[10px] font-mono uppercase tracking-[0.14em] text-[#6b7280] font-semibold mb-1">
                         Email Address *
                       </span>
                       <input
@@ -1416,13 +1494,12 @@ export function UniversalWorkCinemaPage({
                         value={inquiry.email}
                         onChange={(e) => setInquiry({ ...inquiry, email: e.target.value })}
                         required
-                        className="w-full rounded-xl border border-neutral-300 bg-neutral-50 px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:bg-white focus:outline-none transition-all font-sans"
-                        placeholder="name@company.com"
+                        className="w-full bg-transparent text-base sm:text-sm font-sans font-medium text-[#111827] focus:outline-none"
                       />
                     </label>
 
-                    <label className="block space-y-1.5">
-                      <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-700">
+                    <label className="block rounded-2xl bg-[#fbfaf8] border border-[#e7e6e2] focus-within:bg-white focus-within:border-[#111827] focus-within:ring-2 focus-within:ring-[#111827]/10 px-4 py-2.5 transition-all cursor-text">
+                      <span className="block text-[10px] font-mono uppercase tracking-[0.14em] text-[#6b7280] font-semibold mb-1">
                         Phone Number *
                       </span>
                       <input
@@ -1431,15 +1508,14 @@ export function UniversalWorkCinemaPage({
                         value={inquiry.phone}
                         onChange={(e) => setInquiry({ ...inquiry, phone: e.target.value })}
                         required
-                        className="w-full rounded-xl border border-neutral-300 bg-neutral-50 px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:bg-white focus:outline-none transition-all font-sans"
-                        placeholder="+91 98765 43210"
+                        className="w-full bg-transparent text-base sm:text-sm font-sans font-medium text-[#111827] focus:outline-none"
                       />
                     </label>
                   </div>
 
-                  <label className="block space-y-1.5">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-700">
-                      Project Details *
+                  <label className="block rounded-2xl bg-[#fbfaf8] border border-[#e7e6e2] focus-within:bg-white focus-within:border-[#111827] focus-within:ring-2 focus-within:ring-[#111827]/10 px-4 py-3 transition-all cursor-text">
+                    <span className="block text-[10px] font-mono uppercase tracking-[0.14em] text-[#6b7280] font-semibold mb-1.5">
+                      Project Details &amp; Timeline *
                     </span>
                     <textarea
                       name="message"
@@ -1447,17 +1523,16 @@ export function UniversalWorkCinemaPage({
                       onChange={(e) => setInquiry({ ...inquiry, message: e.target.value })}
                       required
                       rows={4}
-                      className="w-full resize-y rounded-xl border border-neutral-300 bg-neutral-50 px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:bg-white focus:outline-none transition-all font-sans"
-                      placeholder={`Tell us about your ${project.title.toLowerCase()} goals, timeline, and deliverables...`}
+                      className="w-full bg-transparent resize-none text-base sm:text-sm font-sans font-medium text-[#111827] focus:outline-none leading-relaxed"
                     />
                   </label>
 
                   {inquiryError && (
                     <div
                       role="alert"
-                      className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-mono text-red-700 leading-relaxed flex items-start gap-2"
+                      className="p-3.5 rounded-2xl bg-[#fbfaf8] border border-[#111827] text-xs font-mono text-[#111827] leading-relaxed flex items-start gap-2"
                     >
-                      <span className="text-red-500 font-bold">!</span>
+                      <span className="font-bold">!</span>
                       <span>{inquiryError}</span>
                     </div>
                   )}
@@ -1465,7 +1540,7 @@ export function UniversalWorkCinemaPage({
                   <button
                     type="submit"
                     disabled={isSubmittingInquiry}
-                    className="w-full py-4 px-6 rounded-xl bg-neutral-900 hover:bg-black text-white font-mono text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2 transition-all shadow-lg active:scale-95 disabled:opacity-60 cursor-pointer"
+                    className="w-full py-4 px-6 rounded-full bg-[#111827] hover:bg-black text-white font-mono text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95 disabled:opacity-60 cursor-pointer"
                   >
                     {isSubmittingInquiry ? "PROCESSING INQUIRY..." : `SUBMIT ${project.title.toUpperCase()} INQUIRY →`}
                   </button>
@@ -1477,18 +1552,7 @@ export function UniversalWorkCinemaPage({
       </section>
 
       {/* 5. NEXT PROJECT TEASER */}
-      <section className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-12 border-t border-white/10 overflow-hidden bg-[#09090c] group/next">
-        <div className="absolute inset-0 z-0 opacity-25 group-hover/next:opacity-35 transition-opacity duration-700 pointer-events-none">
-          <img
-            src={nextProject.thumbnail}
-            alt={nextProject.title}
-            loading="lazy"
-            decoding="async"
-            className="object-cover w-full h-full absolute inset-0 filter brightness-75 contrast-110 scale-100 group-hover/next:scale-105 transition-transform duration-1000 ease-out"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#050505] via-[#050505]/85 to-[#050505]" />
-        </div>
-
+      <section className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-12 border-t border-[#e7e6e2] overflow-hidden bg-white group/next">
         <div className="relative z-10 container mx-auto max-w-4xl text-center flex flex-col items-center">
           <div className="eyebrow mb-3">
             <span className="eyebrow-bullet" />
@@ -1501,18 +1565,18 @@ export function UniversalWorkCinemaPage({
             to={`/work/${nextProject.slug}`}
             className="group/title block mb-4 max-w-2xl"
           >
-            <h2 className="section-title text-3xl sm:text-5xl md:text-6xl text-white group-hover/title:text-amber-300 transition-colors leading-tight">
+            <h2 className="section-title group-hover/title:text-[#ca8a04] transition-colors">
               {nextProject.title}<em>.</em>
             </h2>
           </Link>
 
-          <p className="section-note text-sm max-w-lg mb-8">
+          <p className="section-note text-sm max-w-lg mb-8 text-[#4b5563]">
             {nextProject.description}
           </p>
 
           <Link
             to={`/work/${nextProject.slug}`}
-            className="group/btn inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-full bg-white text-black font-mono text-xs uppercase tracking-widest font-bold hover:bg-amber-300 hover:scale-105 active:scale-95 transition-all shadow-[0_0_30px_rgba(255,255,255,0.2)]"
+            className="group/btn inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-full bg-[#111827] text-white font-mono text-xs uppercase tracking-widest font-bold hover:bg-[#ca8a04] hover:text-black hover:scale-105 active:scale-95 transition-all shadow-lg"
           >
             <span>EXPLORE {nextProject.title}</span>
             <span className="group-hover/btn:translate-x-1 transition-transform">→</span>
@@ -1530,27 +1594,38 @@ export function UniversalWorkCinemaPage({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex flex-col justify-center items-center p-4 sm:p-8"
+            className="fixed inset-0 z-[200] bg-black/95 backdrop-blur-xl flex flex-col justify-center items-center p-4 sm:p-8"
             onClick={() => setSelectedVideoIdx(null)}
           >
-            {/* Header bar */}
+            {/* Header bar with Back & Close buttons */}
             <div
-              className="flex items-center justify-between w-full max-w-5xl mb-4"
+              className="flex items-center justify-between gap-3 w-full max-w-5xl mb-3 sm:mb-4"
               onClick={(e) => e.stopPropagation()}
             >
-              <div>
-                <span className="text-xs font-mono uppercase tracking-widest text-amber-400 block">
-                  FILM 0{selectedVideoIdx + 1} OF 0{films.length} · {films[selectedVideoIdx].tag}
-                </span>
-                <h3 className="font-serif text-lg sm:text-2xl text-white font-medium line-clamp-1">
-                  {films[selectedVideoIdx].title}
-                </h3>
+              <div className="flex items-center gap-3 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setSelectedVideoIdx(null)}
+                  aria-label="Back to work page"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/15 hover:bg-white text-white hover:text-black border border-white/25 text-xs font-mono uppercase tracking-wider font-semibold transition-all cursor-pointer shrink-0 active:scale-95"
+                >
+                  <ArrowLeft size={15} />
+                  <span>Back</span>
+                </button>
+                <div className="min-w-0">
+                  <span className="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-amber-400 block truncate">
+                    FILM 0{selectedVideoIdx + 1} OF 0{films.length} · {films[selectedVideoIdx].tag}
+                  </span>
+                  <h3 className="font-serif text-base sm:text-2xl text-white font-medium line-clamp-1">
+                    {films[selectedVideoIdx].title}
+                  </h3>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedVideoIdx(null)}
                 aria-label="Close video modal"
-                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white text-white hover:text-black flex items-center justify-center transition-all cursor-pointer border border-white/20"
+                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white text-white hover:text-black flex items-center justify-center transition-all cursor-pointer border border-white/20 shrink-0"
               >
                 <X size={20} />
               </button>
@@ -1558,7 +1633,7 @@ export function UniversalWorkCinemaPage({
 
             {/* Video Frame */}
             <div
-              className="relative w-full max-w-5xl aspect-video rounded-2xl overflow-hidden bg-black shadow-2xl border border-white/15"
+              className="relative w-full max-w-5xl aspect-video max-h-[68vh] rounded-2xl overflow-hidden bg-black shadow-2xl border border-white/15"
               onClick={(e) => e.stopPropagation()}
             >
               {films[selectedVideoIdx].youtubeId ? (
@@ -1570,15 +1645,54 @@ export function UniversalWorkCinemaPage({
                   className="w-full h-full border-0"
                 />
               ) : (
-                <video
-                  key={films[selectedVideoIdx].src}
-                  src={films[selectedVideoIdx].src}
-                  poster={films[selectedVideoIdx].poster}
-                  autoPlay
-                  controls
-                  playsInline
-                  className="w-full h-full object-contain bg-black"
-                />
+                <>
+                  <video
+                    key={films[selectedVideoIdx].src}
+                    src={toMediaUrl(films[selectedVideoIdx].src)}
+                    poster={toMediaUrl(films[selectedVideoIdx].poster)}
+                    autoPlay
+                    controls
+                    playsInline
+                    preload="auto"
+                    onLoadStart={() => {
+                      setIsVideoBuffering(true);
+                      setVideoError(false);
+                    }}
+                    onCanPlay={() => setIsVideoBuffering(false)}
+                    onPlaying={() => setIsVideoBuffering(false)}
+                    onWaiting={() => setIsVideoBuffering(true)}
+                    onError={() => {
+                      setIsVideoBuffering(false);
+                      setVideoError(true);
+                    }}
+                    className="w-full h-full object-contain bg-black"
+                  />
+                  {isVideoBuffering && !videoError && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/45 pointer-events-none">
+                      <Loader2 className="w-8 h-8 animate-spin text-white" />
+                    </div>
+                  )}
+                  {videoError && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/80 text-white p-6 text-center">
+                      <p className="text-sm font-sans text-white/85">
+                        Video stream took too long or could not load.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setVideoError(false);
+                          setIsVideoBuffering(true);
+                          const current = selectedVideoIdx;
+                          setSelectedVideoIdx(null);
+                          requestAnimationFrame(() => setSelectedVideoIdx(current));
+                        }}
+                        className="px-4 py-2 rounded-full bg-white text-black text-xs font-mono uppercase tracking-wider font-semibold cursor-pointer"
+                      >
+                        Retry Video
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
             </div>
 
@@ -1623,28 +1737,39 @@ export function UniversalWorkCinemaPage({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex flex-col justify-between p-4 sm:p-8"
+            className="fixed inset-0 z-[200] bg-black/95 backdrop-blur-xl flex flex-col justify-between p-4 sm:p-8"
             onClick={() => setLightboxIndex(null)}
           >
-            {/* Top Bar */}
+            {/* Top Bar with Back & Close buttons */}
             <div
-              className="flex items-center justify-between z-10 max-w-6xl mx-auto w-full"
+              className="flex items-center justify-between gap-3 z-10 max-w-6xl mx-auto w-full"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="space-y-0.5">
-                <span className="text-xs font-mono uppercase tracking-widest text-amber-400">
-                  FRAME 0{lightboxIndex + 1} OF 0{stills.length} · {stills[lightboxIndex].category}
-                </span>
-                <h3 className="text-base sm:text-xl font-serif text-white font-medium line-clamp-1">
-                  {stills[lightboxIndex].title}
-                </h3>
+              <div className="flex items-center gap-3 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setLightboxIndex(null)}
+                  aria-label="Back to work page"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/15 hover:bg-white text-white hover:text-black border border-white/25 text-xs font-mono uppercase tracking-wider font-semibold transition-all cursor-pointer shrink-0 active:scale-95"
+                >
+                  <ArrowLeft size={15} />
+                  <span>Back</span>
+                </button>
+                <div className="space-y-0.5 min-w-0">
+                  <span className="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-amber-400 block truncate">
+                    FRAME 0{lightboxIndex + 1} OF 0{stills.length} · {stills[lightboxIndex].category}
+                  </span>
+                  <h3 className="text-sm sm:text-xl font-serif text-white font-medium line-clamp-1">
+                    {stills[lightboxIndex].title}
+                  </h3>
+                </div>
               </div>
 
               <button
                 type="button"
                 onClick={() => setLightboxIndex(null)}
                 aria-label="Close image modal"
-                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white text-white hover:text-black flex items-center justify-center transition-all cursor-pointer border border-white/20"
+                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white text-white hover:text-black flex items-center justify-center transition-all cursor-pointer border border-white/20 shrink-0"
               >
                 <X size={20} />
               </button>
@@ -1667,9 +1792,9 @@ export function UniversalWorkCinemaPage({
               </button>
 
               <img
-                src={stills[lightboxIndex].image}
+                src={toMediaUrl(stills[lightboxIndex].image)}
                 alt={stills[lightboxIndex].alt}
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 className="max-h-[72vh] sm:max-h-[78vh] max-w-full object-contain rounded-xl shadow-2xl select-none"
               />

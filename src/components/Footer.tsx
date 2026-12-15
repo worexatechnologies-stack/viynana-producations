@@ -104,7 +104,7 @@ export default function Footer({
               : "border-white/10 bg-gradient-to-b from-[#0b0c0f] to-[#050507]"
           }`}
         >
-          <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-12 py-10 sm:py-14">
+          <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-12 py-7 sm:py-10">
             <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
               <div className="max-w-2xl">
                 <div
@@ -136,7 +136,7 @@ export default function Footer({
               <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                 <Link
                   to="/contact"
-                  className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full font-mono text-xs uppercase tracking-widest font-bold transition-all duration-300 active:scale-95 ${
+                  className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3.5 rounded-full font-mono text-xs uppercase tracking-wider sm:tracking-widest font-bold transition-all duration-300 active:scale-95 whitespace-nowrap ${
                     isLight
                       ? "bg-neutral-900 text-white hover:bg-neutral-800 shadow-[0_10px_30px_rgba(0,0,0,0.12)]"
                       : "bg-white text-black hover:bg-neutral-200 hover:shadow-[0_10px_30px_rgba(255,255,255,0.18)]"
@@ -147,10 +147,10 @@ export default function Footer({
                 </Link>
 
                 <a
-                  href="/portfolio/"
+                  href="/portfolio"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full font-mono text-xs uppercase tracking-widest font-bold transition-all duration-300 border active:scale-95 ${
+                  className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3.5 rounded-full font-mono text-xs uppercase tracking-wider sm:tracking-widest font-bold transition-all duration-300 border active:scale-95 whitespace-nowrap ${
                     isLight
                       ? "border-neutral-300 text-neutral-900 bg-white hover:bg-neutral-100 hover:border-neutral-400"
                       : "border-white/20 text-white hover:bg-white/10 hover:border-white/40"
@@ -273,7 +273,6 @@ export default function Footer({
                     Call Direct ↗
                   </span>
                 </a>
-
                 {/* Physical Location */}
                 <a
                   href="https://www.google.com/maps/place/Viyana+Productions/@12.9263246,77.5483582,17z"
@@ -471,7 +470,7 @@ export default function Footer({
           </div>
 
           {/* Legal Links */}
-          <div className="flex items-center gap-4 text-center">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 sm:gap-4 text-center">
             <Link
               to="/privacy-policy"
               className={`transition-colors hover:underline ${isLight ? "hover:text-neutral-900" : "hover:text-white"}`}

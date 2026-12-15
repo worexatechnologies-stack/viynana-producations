@@ -108,10 +108,44 @@ if (empty($name) || empty($message) || (empty($email) && empty($phone))) {
     exit;
 }
 
-$to = getenv('CONTACT_EMAIL_TO') ?: 'info@viyana.productions';
-$smtpUser = getenv('SMTP_USER') ?: 'info.viyanaproductions@gmail.com';
-$smtpPass = getenv('SMTP_PASS') ?: getenv('GMAIL_APP_PASSWORD') ?: 'rterfgoevjnrqztg';
-$fromName = 'Viyana Productions Web';
+// Load .env / .env.local values when server environment variables are not pre-set
+$localEnv = [];
+foreach ([dirname(__DIR__, 2), dirname(__DIR__), __DIR__] as $envDir) {
+    foreach (['.env', '.env.local'] as $envName) {
+        $envFile = $envDir . DIRECTORY_SEPARATOR . $envName;
+        if (is_file($envFile) && is_readable($envFile)) {
+            $lines = @file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+            if ($lines !== false) {
+                foreach ($lines as $line) {
+                    $trimmed = trim($line);
+                    if ($trimmed === '' || strpos($trimmed, '#') === 0 || strpos($trimmed, '=') === false) {
+                        continue;
+                    }
+                    [$envKey, $envVal] = explode('=', $trimmed, 2);
+                    $envKey = trim($envKey);
+                    $envVal = trim($envVal);
+                    if (strlen($envVal) >= 2 && (($envVal[0] === '"' && substr($envVal, -1) === '"') || ($envVal[0] === "'" && substr($envVal, -1) === "'"))) {
+                        $envVal = substr($envVal, 1, -1);
+                    }
+                    $localEnv[$envKey] = $envVal;
+                }
+            }
+        }
+    }
+}
+
+$getConfig = function($key, $default = '') use ($localEnv) {
+    $val = getenv($key);
+    if ($val !== false && $val !== '') {
+        return $val;
+    }
+    return isset($localEnv[$key]) && $localEnv[$key] !== '' ? $localEnv[$key] : $default;
+};
+
+$to = $getConfig('CONTACT_EMAIL_TO') ?: $getConfig('CONTACT_RECEIVER_EMAIL', 'info@viyana.productions');
+$smtpUser = $getConfig('SMTP_USER', 'info@viyana.productions');
+$smtpPass = $getConfig('SMTP_PASS', '');
+$fromName = $getConfig('SMTP_FROM_NAME', 'Viyana Productions Web');
 $effectiveEmail = !empty($email) ? $email : 'info@viyana.productions';
 
 date_default_timezone_set('Asia/Kolkata');
@@ -198,7 +232,7 @@ $htmlContent = '
 </html>';
 
 /**
- * Sends email via Gmail authenticated SMTP (SSL on 465 or TLS on 587)
+ * Sends email via Hostinger authenticated SMTP (SSL on 465 or STARTTLS on 587)
  */
 function send_smtp_mail($host, $port, $user, $pass, $to, $fromName, $fromEmail, $subject, $textContent, $htmlContent, $isTls = false) {
     $context = stream_context_create([
@@ -235,7 +269,7 @@ function send_smtp_mail($host, $port, $user, $pass, $to, $fromName, $fromEmail, 
     };
 
     $read();
-    $send("EHLO localhost");
+    $send("EHLO viyana.productions");
 
     if ($isTls) {
         $tlsRes = $send("STARTTLS");
@@ -247,7 +281,7 @@ function send_smtp_mail($host, $port, $user, $pass, $to, $fromName, $fromEmail, 
             fclose($socket);
             return false;
         }
-        $send("EHLO localhost");
+        $send("EHLO viyana.productions");
     }
 
     $send("AUTH LOGIN");
@@ -291,31 +325,47 @@ function send_smtp_mail($host, $port, $user, $pass, $to, $fromName, $fromEmail, 
     return strpos($res, '250') !== false;
 }
 
+$smtpHost = $getConfig('SMTP_HOST', 'smtp.hostinger.com');
+$smtpPort = (int)$getConfig('SMTP_PORT', '465');
+$smtpSecure = $getConfig('SMTP_SECURE', 'true');
+$useTls = ($smtpPort === 587 || $smtpSecure === 'tls');
+
 $sent = false;
 
-// 1. Try Gmail SSL port 465
-try {
-    $sent = send_smtp_mail('smtp.gmail.com', 465, $smtpUser, $smtpPass, $to, $fromName, $effectiveEmail, $subject, $textContent, $htmlContent, false);
-} catch (Throwable $t) {
-    $sent = false;
-}
-
-// 2. Try Gmail STARTTLS port 587 if port 465 failed
-if (!$sent) {
+if (!empty($smtpUser) && !empty($smtpPass)) {
+    // 1. Try configured SMTP SSL/STARTTLS
     try {
-        $sent = send_smtp_mail('smtp.gmail.com', 587, $smtpUser, $smtpPass, $to, $fromName, $effectiveEmail, $subject, $textContent, $htmlContent, true);
+        $sent = send_smtp_mail($smtpHost, $smtpPort, $smtpUser, $smtpPass, $to, $fromName, $effectiveEmail, $subject, $textContent, $htmlContent, $useTls);
     } catch (Throwable $t) {
         $sent = false;
     }
+
+    // 2. Try STARTTLS port 587 if primary port 465 failed
+    if (!$sent && $smtpPort === 465) {
+        try {
+            $sent = send_smtp_mail($smtpHost, 587, $smtpUser, $smtpPass, $to, $fromName, $effectiveEmail, $subject, $textContent, $htmlContent, true);
+        } catch (Throwable $t) {
+            $sent = false;
+        }
+    }
 }
 
-// 3. Fallback: PHP mail using server domain sender (never rejected by SPF/DMARC)
+// 3. Fallback: PHP mail using domain mailbox sender
 if (!$sent) {
-    $headers  = "From: Viyana Productions <contact@viyana.productions>\r\n";
+    $headers  = "From: Viyana Productions <info@viyana.productions>\r\n";
     $headers .= "Reply-To: <{$effectiveEmail}>\r\n";
     $headers .= "MIME-Version: 1.0\r\n";
     $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
-    $sent = @mail($to, $subject, $textContent, $headers, "-fcontact@viyana.productions");
+    $sent = @mail($to, $subject, $textContent, $headers, "-finfo@viyana.productions");
+}
+
+if (!$sent) {
+    http_response_code(502);
+    echo json_encode([
+        'success' => false,
+        'error' => 'Unable to dispatch email right now. Please reach us directly via WhatsApp or info@viyana.productions.'
+    ]);
+    exit;
 }
 
 echo json_encode([

@@ -1,4 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+
+/** Ensure filenames with spaces or parentheses encode safely for browser video/img tags. */
+const toMediaUrl = (url?: string) => (url && url.startsWith('/') ? encodeURI(url) : url)
 import {
   ArrowDown,
   ArrowDownRight,
@@ -117,9 +120,9 @@ function Navigation() {
     { label: 'About', href: '#about' },
     { label: 'Model shoot', href: '#model-shoot' },
     { label: 'Product shoot', href: '#product-shoot' },
-    { label: 'Branding shoot', href: '#branding-shoot' },
     { label: 'Podcast shoot', href: '#podcast-shoot' },
-    { label: 'Influencer shoot', href: '#influencer-shoot' },
+    { label: 'Advertisement', href: '#advertisement-shoot' },
+    { label: 'Graphic design', href: '#graphic-design' },
     { label: 'Services', href: '#services' },
     { label: 'Contact', href: 'https://viyana.productions/contact' },
   ]
@@ -180,11 +183,44 @@ function Eyebrow({ children }: { children: ReactNode }) {
   return <p className="eyebrow"><span className="eyebrow-bullet" />{children}</p>
 }
 
+// Performance optimization: Defer loading offscreen videos until user scrolls near the section, and pause when out of viewport
+function useNearViewport(targetRef: React.RefObject<Element | null>, rootMargin = '500px 0px') {
+  const [isNear, setIsNear] = useState(false)
+
+  useEffect(() => {
+    const el = targetRef.current
+    if (!el || isNear) return
+    if (typeof IntersectionObserver === 'undefined') {
+      setIsNear(true)
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsNear(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin }
+    )
+
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [targetRef, rootMargin, isNear])
+
+  return isNear
+}
+
 // Performance optimization: Automatically pause video when scrolled out of viewport, play when visible
-function useVideoInView(videoRef: React.RefObject<HTMLVideoElement | null>, shouldPlay: boolean = true) {
+function useVideoInView(
+  videoRef: React.RefObject<HTMLVideoElement | null>,
+  shouldPlay: boolean = true,
+  isSourceReady: boolean = true
+) {
   useEffect(() => {
     const video = videoRef.current
-    if (!video || typeof IntersectionObserver === 'undefined') return
+    if (!video || !isSourceReady || typeof IntersectionObserver === 'undefined') return
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -205,7 +241,7 @@ function useVideoInView(videoRef: React.RefObject<HTMLVideoElement | null>, shou
 
     observer.observe(video)
     return () => observer.disconnect()
-  }, [videoRef, shouldPlay])
+  }, [videoRef, shouldPlay, isSourceReady])
 }
 
 function Hero() {
@@ -283,7 +319,7 @@ function Hero() {
               Explore Model Shoot <ArrowUpRight size={15} />
             </a>
             <a className="hero-secondary-btn" href="#product-shoot">
-              Product Shoot Work <ArrowDownRight size={15} />
+              Product Shoot <ArrowDownRight size={15} />
             </a>
           </div>
         </div>
@@ -298,10 +334,10 @@ function Hero() {
               loop
               muted={isHeroMuted}
               playsInline
-              poster="/images/model-shoot/01-emerald-saree-model.jpg"
+              poster="/images/video-thumbs/thumb-showreel-hero.jpg"
               preload="metadata"
               ref={heroVideoRef}
-              src="/showreel-hero-4k.mp4"
+              src="/showreel-1080p-fast.mp4"
             />
             <div className="hero-image-shade" />
 
@@ -351,6 +387,7 @@ const modelShootVideos = [
     note: 'Fashion study · Studio & movement',
     badge: '01 / Master Film',
     src: '/viyana-production-final-video.mp4',
+    poster: '/images/influencer-thumbs/inf-production.jpg',
     tag: 'Feature Film',
   },
   {
@@ -359,6 +396,7 @@ const modelShootVideos = [
     note: 'Brand & fashion story · 4K',
     badge: '02 / 4K Campaign',
     src: '/viyana-commercial-reel.mp4',
+    poster: '/images/influencer-thumbs/inf-commercial.jpg',
     tag: 'Commercial Reel',
   },
   {
@@ -367,7 +405,17 @@ const modelShootVideos = [
     note: 'Cultural emotion · Visual rhythm',
     badge: '03 / Narrative Cut',
     src: '/viyana-ganesha.mp4',
+    poster: '/images/video-thumbs/thumb-ganesha.jpg',
     tag: 'Creative Story',
+  },
+  {
+    id: 'model-transition-output',
+    title: 'Editorial Transformation Reel',
+    note: 'Match-cut styling · 4K vertical',
+    badge: '04 / Transition Cut',
+    src: '/videos/TRANSITION OUTPUT.mp4',
+    poster: '/images/model-shoot/thumbs/thumb-transition-output.jpg',
+    tag: 'Transition Reel',
   },
 ]
 
@@ -653,9 +701,11 @@ function ModelShoot() {
   const [modelLightboxIndex, setModelLightboxIndex] = useState<number | null>(null)
 
   const activeVideo = modelShootVideos[activeVideoIndex]
+  const sectionRef = useRef<HTMLElement>(null)
   const mainVideoRef = useRef<HTMLVideoElement>(null)
   const modelSliderRef = useRef<HTMLDivElement>(null)
-  useVideoInView(mainVideoRef, isPlaying)
+  const isNearSection = useNearViewport(sectionRef)
+  useVideoInView(mainVideoRef, isPlaying, isNearSection)
 
   const handlePrev = () => {
     setActiveVideoIndex((prev) => (prev === 0 ? modelShootVideos.length - 1 : prev - 1))
@@ -683,11 +733,11 @@ function ModelShoot() {
   }
 
   useEffect(() => {
-    if (mainVideoRef.current) {
+    if (isNearSection && mainVideoRef.current) {
       mainVideoRef.current.currentTime = 0
       mainVideoRef.current.play().then(() => setIsPlaying(true)).catch(() => {})
     }
-  }, [activeVideoIndex])
+  }, [activeVideoIndex, isNearSection])
 
   const scrollModelSlider = (direction: 'prev' | 'next') => {
     if (!modelSliderRef.current) return
@@ -737,7 +787,7 @@ function ModelShoot() {
   }, [modelLightboxIndex])
 
   return (
-    <section className="model-shoot section-pad" id="model-shoot">
+    <section className="model-shoot section-pad" id="model-shoot" ref={sectionRef}>
       <div className="model-shoot-heading" data-reveal>
         <div>
           <Eyebrow>Model shoot · Portraits &amp; movement</Eyebrow>
@@ -751,16 +801,15 @@ function ModelShoot() {
           <div className="model-film-container">
             <video
               aria-label={activeVideo.title}
-              autoPlay
               className="model-main-video"
               key={activeVideo.src}
               loop
               muted={isMuted}
               playsInline
-              poster="/images/model-shoot/01-emerald-saree-model.jpg"
-              preload="metadata"
+              poster={toMediaUrl(activeVideo.poster)}
+              preload={isNearSection ? 'metadata' : 'none'}
               ref={mainVideoRef}
-              src={activeVideo.src}
+              src={isNearSection ? toMediaUrl(activeVideo.src) : undefined}
             />
             <div className="model-film-tag">
               <span className="live-dot" />
@@ -928,8 +977,8 @@ function ModelShoot() {
                     <img
                       alt={item.alt}
                       decoding="async"
-                      loading="lazy"
-                      src={item.image}
+                      loading={isNearSection ? 'eager' : 'lazy'}
+                      src={toMediaUrl(item.image)}
                     />
                     <span className="model-shot-number">0{originalIndex + 1}</span>
                     <span className="model-shot-badge">{item.badge}</span>
@@ -971,8 +1020,8 @@ function ModelShoot() {
                 alt={modelShootImages[modelLightboxIndex].alt}
                 className="lightbox-main-img"
                 decoding="async"
-                loading="lazy"
-                src={modelShootImages[modelLightboxIndex].image}
+                loading="eager"
+                src={toMediaUrl(modelShootImages[modelLightboxIndex].image)}
               />
             </div>
 
@@ -1392,14 +1441,54 @@ type ProductVideo = {
 
 const productShootVideos: ProductVideo[] = [
   {
+    id: 'product-makeup-reel',
+    title: 'Luxury Cosmetics & Beauty Editorial Commercial',
+    tag: 'Beauty & Cosmetics',
+    category: 'Cosmetics',
+    src: '/videos/makeup reel.mp4',
+    badge: '01 / Beauty Film',
+    description: 'High-definition beauty and cosmetic commercial featuring tactile texture shots, studio rim lighting, and sleek brand pacing.',
+    poster: '/images/product-shoot/thumbs/thumb-makeup-reel.jpg',
+  },
+  {
+    id: 'product-gifting-reel',
+    title: 'Curated Luxury Gifting & Packaging Showcase',
+    tag: 'Gifting Campaign',
+    category: 'Packaging & Gifts',
+    src: '/videos/gifting.mp4',
+    badge: '02 / Gifting Film',
+    description: 'Warm studio illumination and unboxing storytelling highlighting curated luxury gift sets, ribbons, and tactile product finishes.',
+    poster: '/images/product-shoot/thumbs/thumb-gifting.jpg',
+  },
+  {
+    id: 'product-model-campaign',
+    title: 'Lifestyle Product & Model Campaign Motion',
+    tag: 'Lifestyle Film',
+    category: 'Commercial Ads',
+    src: '/videos/model 5.mp4',
+    badge: '03 / Campaign Reel',
+    description: 'Seamless integration of talent and flagship product showcasing real-world styling, natural light transitions, and editorial motion.',
+    poster: '/images/product-shoot/thumbs/thumb-model-5.jpg',
+  },
+  {
+    id: 'product-studio-showcase',
+    title: 'Signature Studio Product Cinema Master',
+    tag: 'Product Cinema',
+    category: 'Studio Motion',
+    src: '/videos/444 (1).mp4',
+    badge: '04 / Studio Master',
+    description: 'Precision camera movement, crisp silhouette reflections, and dynamic studio framing engineered for high-converting digital ads.',
+    poster: '/images/product-shoot/thumbs/thumb-444.jpg',
+  },
+  {
     id: 'jewellery-bts-production',
     title: 'Behind The Scenes — Luxury Jewellery Production Breakdown',
     tag: 'BTS Breakdown',
     category: 'Behind The Scenes',
     src: '/videos/product-jewellery-behind-the-scenes.mp4',
-    badge: '01 / BTS Studio Shoot',
+    badge: '05 / BTS Studio Shoot',
     description: 'Exclusive behind-the-scenes breakdown showing creative lighting, paper-tear styling, and mannequin shoot precision in Bangalore.',
-    poster: '/images/product-shoot/10-antique-gold-bangles-sculptural.jpg',
+    poster: '/images/product-shoot/thumbs/thumb-jewellery-bts.jpg',
     url: 'https://www.instagram.com/reel/DdlycB7Dn08/',
   },
   {
@@ -1408,9 +1497,9 @@ const productShootVideos: ProductVideo[] = [
     tag: 'Jewellery Reel',
     category: 'Fine Jewellery',
     src: '/videos/product-jewellery-oole-commercial.mp4',
-    badge: '02 / Jewellery Reel',
+    badge: '06 / Jewellery Reel',
     description: 'Artisanal jewellery cinematography, organic egg nest installation, and luxury macro ring details.',
-    poster: '/images/product-shoot/11-pearl-butterfly-gold-chain-nest.jpg',
+    poster: '/images/product-shoot/thumbs/thumb-jewellery-oole.jpg',
     url: 'https://www.instagram.com/reel/DdZHtpjB3kZ/',
   },
   {
@@ -1419,31 +1508,30 @@ const productShootVideos: ProductVideo[] = [
     tag: 'Commercial Film',
     category: 'Commercial Ads',
     src: '/videos/product-chopping-board.mp4',
-    badge: '03 / Chopping Board Film',
+    badge: '07 / Chopping Board Film',
     description: 'Dynamic studio lighting, rich organic wood textures, and tactile commercial motion captured for premium kitchenware.',
-    poster: '/images/product-shoot/01-melanex-serum.jpg',
+    poster: '/images/product-shoot/thumbs/thumb-chopping-board.jpg',
     url: 'https://www.instagram.com/reel/DfrvPj9vjAA/?lqvp=bHc2bWVjcnR6Y3Y3',
   },
   {
-    id: 'commercial-render',
-    title: 'Product Motion & Macro Studio Render',
-    tag: 'Product Reel',
-    category: 'Motion & CGI',
-    src: '/videos/product-commercial-render.mp4',
-    badge: '04 / 3D Macro Motion',
-    description: 'High-contrast studio lighting highlighting product silhouettes, reflections, and cinematic brand pacing.',
-    poster: '/images/product-shoot/03-dewexa-cloud-cream.jpg',
+    id: 'product-heritage-bangle-reel',
+    title: 'Antique Temple Jewellery — Gold Bangle Commercial',
+    tag: 'Heritage Jewellery',
+    category: 'Fine Jewellery',
+    src: '/videos/product-viyana-commercial-reel.mp4',
+    badge: '08 / Heritage Jewellery',
+    description: 'Warm golden rim lighting and macro jewellery cinematography highlighting handcrafted temple gold bangles on carved heritage surfaces.',
+    poster: '/images/product-shoot/thumbs/thumb-viyana-commercial.jpg',
   },
   {
-    id: 'final-output-master',
-    title: 'Luxury Product Commercial & Visual Motion Master',
-    tag: 'Commercial Master',
-    category: 'Product Cinema',
-    src: '/videos/product-final-output.mp4',
-    badge: '05 / Commercial Master',
-    description: 'High-fidelity cinema lighting, crisp packaging reflections, and rhythmic commercial pacing engineered for luxury conversion.',
-    poster: '/images/product-shoot/06-genex-serum.jpg',
-    url: 'https://www.instagram.com/reel/DfFIBz-ESJx/?exln=OGJ1bGl6bGhxeWxl',
+    id: 'product-triadic-output',
+    title: 'Triadic Stainless Steel — Product Commercial Master',
+    tag: 'Triadic Commercial',
+    category: 'Kitchenware',
+    src: '/videos/output video.mp4',
+    badge: '09 / Triadic Kitchenware',
+    description: 'Brushed steel specular highlights, tactile product reveal framing, and sharp studio commercial pacing for Triadic cookware.',
+    poster: '/images/product-shoot/thumbs/thumb-output-video.jpg',
   },
 ]
 
@@ -1461,63 +1549,103 @@ interface InfluencerNativeReel {
 const productReels: InfluencerNativeReel[] = [
   {
     isNative: true,
+    id: 'product-reel-makeup',
+    videoSrc: '/videos/makeup reel.mp4',
+    poster: '/images/product-shoot/thumbs/thumb-makeup-reel.jpg',
+    title: 'Luxury Cosmetics & Beauty Editorial Commercial',
+    tag: 'Beauty Reel',
+    badge: '01 / Beauty Reel',
+  },
+  {
+    isNative: true,
+    id: 'product-reel-gifting',
+    videoSrc: '/videos/gifting.mp4',
+    poster: '/images/product-shoot/thumbs/thumb-gifting.jpg',
+    title: 'Curated Luxury Gifting & Packaging Showcase',
+    tag: 'Gifting Reel',
+    badge: '02 / Gifting Reel',
+  },
+  {
+    isNative: true,
+    id: 'product-reel-model-5',
+    videoSrc: '/videos/model 5.mp4',
+    poster: '/images/product-shoot/thumbs/thumb-model-5.jpg',
+    title: 'Lifestyle Product & Model Campaign Motion',
+    tag: 'Campaign Reel',
+    badge: '03 / Campaign Reel',
+  },
+  {
+    isNative: true,
+    id: 'product-reel-444',
+    videoSrc: '/videos/444 (1).mp4',
+    poster: '/images/product-shoot/thumbs/thumb-444.jpg',
+    title: 'Signature Studio Product Cinema Master',
+    tag: 'Studio Cinema',
+    badge: '04 / Studio Cinema',
+  },
+  {
+    isNative: true,
     id: 'product-reel-bts',
     videoSrc: '/videos/product-jewellery-behind-the-scenes.mp4',
-    poster: '/images/product-shoot/10-antique-gold-bangles-sculptural.jpg',
+    poster: '/images/product-shoot/thumbs/thumb-jewellery-bts.jpg',
     title: 'Behind The Scenes — Luxury Jewellery Production Breakdown',
     tag: 'BTS Breakdown',
-    badge: '01 / BTS Reel',
+    badge: '05 / BTS Reel',
     url: 'https://www.instagram.com/reel/DdlycB7Dn08/',
   },
   {
     isNative: true,
     id: 'product-reel-oole',
     videoSrc: '/videos/product-jewellery-oole-commercial.mp4',
-    poster: '/images/product-shoot/11-pearl-butterfly-gold-chain-nest.jpg',
+    poster: '/images/product-shoot/thumbs/thumb-jewellery-oole.jpg',
     title: 'Oole Style Everyday — Fine Jewellery Commercial Reel',
     tag: 'Jewellery Reel',
-    badge: '02 / Jewellery Reel',
+    badge: '06 / Jewellery Reel',
     url: 'https://www.instagram.com/reel/DdZHtpjB3kZ/',
   },
   {
     isNative: true,
     id: 'product-reel-chopping-board',
     videoSrc: '/videos/product-chopping-board.mp4',
-    poster: '/images/product-shoot/01-melanex-serum.jpg',
+    poster: '/images/product-shoot/thumbs/thumb-chopping-board.jpg',
     title: 'Precision Craft & Kitchenware — Chopping Board Commercial',
     tag: 'Commercial Reel',
-    badge: '03 / Commercial Reel',
+    badge: '07 / Commercial Reel',
     url: 'https://www.instagram.com/reel/DfrvPj9vjAA/?lqvp=bHc2bWVjcnR6Y3Y3',
   },
   {
-    id: 'product-reel-dermera',
+    id: 'product-reel-heritage-bangle',
     isNative: true,
-    videoSrc: '/videos/product-final-output.mp4',
-    poster: '/images/product-shoot/03-dewexa-cloud-cream.jpg',
-    title: 'Dermera Luxury Skincare Product Reel',
-    tag: 'Skincare Reel',
-    badge: '04 / Skincare Reel',
-    url: 'https://www.instagram.com/reel/DfFIBz-ESJx/?exln=OGJ1bGl6bGhxeWxl',
+    videoSrc: '/videos/product-viyana-commercial-reel.mp4',
+    poster: '/images/product-shoot/thumbs/thumb-viyana-commercial.jpg',
+    title: 'Antique Temple Jewellery — Gold Bangle Commercial',
+    tag: 'Heritage Jewellery',
+    badge: '08 / Heritage Jewellery',
   },
   {
-    id: 'product-reel-macro',
+    id: 'product-reel-triadic-output',
     isNative: true,
-    videoSrc: '/videos/product-commercial-render.mp4',
-    poster: '/images/product-shoot/02-luminex-face-wash.jpg',
-    title: 'Product Motion & Macro Studio Render',
-    tag: '3D Macro',
-    badge: '05 / Macro Motion',
-    url: 'https://www.instagram.com/viyana.productions/reels/',
+    videoSrc: '/videos/output video.mp4',
+    poster: '/images/product-shoot/thumbs/thumb-output-video.jpg',
+    title: 'Triadic Stainless Steel — Product Commercial Master',
+    tag: 'Triadic Commercial',
+    badge: '09 / Triadic Kitchenware',
   },
 ]
 
 function InfluencerReelItem({ reel }: { reel: InfluencerNativeReel }) {
   const [isMuted, setIsMuted] = useState(true)
   const [isPlaying, setIsPlaying] = useState(false)
+  const [hasActivated, setHasActivated] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
   useVideoInView(videoRef, isPlaying)
 
   const togglePlay = () => {
+    if (!hasActivated) {
+      setHasActivated(true)
+      setIsPlaying(true)
+      return
+    }
     if (!videoRef.current) return
     if (videoRef.current.paused) {
       videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {})
@@ -1528,9 +1656,11 @@ function InfluencerReelItem({ reel }: { reel: InfluencerNativeReel }) {
   }
 
   const toggleMute = () => {
-    if (!videoRef.current) return
-    videoRef.current.muted = !isMuted
-    setIsMuted(!isMuted)
+    const nextMuted = !isMuted
+    setIsMuted(nextMuted)
+    if (videoRef.current) {
+      videoRef.current.muted = nextMuted
+    }
   }
 
   return (
@@ -1541,24 +1671,30 @@ function InfluencerReelItem({ reel }: { reel: InfluencerNativeReel }) {
         role="button"
         tabIndex={0}
       >
-        <video
-          aria-label={reel.title}
-          autoPlay
-          className="influencer-native-video"
-          loop
-          muted={isMuted}
-          onPause={() => setIsPlaying(false)}
-          onPlay={() => setIsPlaying(true)}
-          playsInline
-          poster={reel.poster || '/reel-01-poster.jpg'}
-          preload="metadata"
-          ref={videoRef}
-          src={reel.videoSrc}
-        />
-        <div className="influencer-native-tag">
-          <span className="live-dot" />
-          <span>{reel.tag} · {reel.badge}</span>
-        </div>
+        {hasActivated ? (
+          <video
+            aria-label={reel.title}
+            autoPlay
+            className="influencer-native-video"
+            loop
+            muted={isMuted}
+            onPause={() => setIsPlaying(false)}
+            onPlay={() => setIsPlaying(true)}
+            playsInline
+            poster={toMediaUrl(reel.poster)}
+            preload="auto"
+            ref={videoRef}
+            src={toMediaUrl(reel.videoSrc)}
+          />
+        ) : (
+          <img
+            alt={reel.title}
+            className="influencer-native-video"
+            decoding="async"
+            loading="eager"
+            src={toMediaUrl(reel.poster)}
+          />
+        )}
 
         {/* Centered Play Button when Paused */}
         {!isPlaying && (
@@ -1566,14 +1702,13 @@ function InfluencerReelItem({ reel }: { reel: InfluencerNativeReel }) {
             <div className="influencer-center-play-circle">
               <Play fill="#ffffff" size={26} />
             </div>
-            <span className="influencer-center-play-text">Tap to Play Reel</span>
           </div>
         )}
 
         {/* Native Video Controls */}
         <div className="influencer-video-actions" onClick={(e) => e.stopPropagation()}>
           <button
-            aria-label={isMuted ? 'Unmute reel' : 'Mute reel'}
+            aria-label={isMuted ? 'Unmute video' : 'Mute video'}
             className="influencer-video-pill"
             onClick={toggleMute}
             type="button"
@@ -1582,7 +1717,7 @@ function InfluencerReelItem({ reel }: { reel: InfluencerNativeReel }) {
             <span>{isMuted ? 'Unmute' : 'Mute'}</span>
           </button>
           <button
-            aria-label={isPlaying ? 'Pause reel' : 'Play reel'}
+            aria-label={isPlaying ? 'Pause video' : 'Play video'}
             className="influencer-video-pill"
             onClick={togglePlay}
             type="button"
@@ -1592,18 +1727,6 @@ function InfluencerReelItem({ reel }: { reel: InfluencerNativeReel }) {
           </button>
         </div>
       </div>
-
-      {/* Direct 4K Watch / Visit on Instagram button */}
-      <a
-        className="influencer-visit-insta-link influencer-native-link"
-        href={reel.url || 'https://www.instagram.com/viyana.productions/reels/'}
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        <Instagram size={14} />
-        <span>Visit on Instagram</span>
-        <ArrowUpRight size={13} />
-      </a>
     </div>
   )
 }
@@ -1612,9 +1735,11 @@ function ProductShoot() {
   const [activeProductVideoIndex, setActiveProductVideoIndex] = useState(0)
   const [isProductVideoMuted, setIsProductVideoMuted] = useState(true)
   const [isProductVideoPlaying, setIsProductVideoPlaying] = useState(true)
+  const productSectionRef = useRef<HTMLElement>(null)
   const productVideoRef = useRef<HTMLVideoElement>(null)
   const productSliderRef = useRef<HTMLDivElement>(null)
-  useVideoInView(productVideoRef, isProductVideoPlaying)
+  const isNearProduct = useNearViewport(productSectionRef)
+  useVideoInView(productVideoRef, isProductVideoPlaying, isNearProduct)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
 
   const scrollProductSlider = (direction: 'prev' | 'next') => {
@@ -1673,11 +1798,11 @@ function ProductShoot() {
   }
 
   useEffect(() => {
-    if (productVideoRef.current) {
+    if (isNearProduct && productVideoRef.current) {
       productVideoRef.current.currentTime = 0
       productVideoRef.current.play().then(() => setIsProductVideoPlaying(true)).catch(() => {})
     }
-  }, [activeProductVideoIndex])
+  }, [activeProductVideoIndex, isNearProduct])
 
   const handleLightboxPrev = () => {
     if (lightboxIndex === null) return
@@ -1701,7 +1826,7 @@ function ProductShoot() {
   }, [lightboxIndex])
 
   return (
-    <section className="product-shoot section-pad" id="product-shoot">
+    <section className="product-shoot section-pad" id="product-shoot" ref={productSectionRef}>
       <div className="product-shoot-heading" data-reveal>
         <div>
           <Eyebrow>Product films &amp; photography · Studio master</Eyebrow>
@@ -1719,16 +1844,15 @@ function ProductShoot() {
           <div className="product-cinema-container" style={{ backgroundColor: 'transparent', background: 'transparent', border: 'none', boxShadow: 'none' }}>
             <video
               aria-label={activeProductVideo.title}
-              autoPlay
               className="product-cinema-video"
               key={activeProductVideo.src}
               loop
               muted={isProductVideoMuted}
               playsInline
-              poster={activeProductVideo.poster || '/images/product-shoot/01-melanex-serum.jpg'}
-              preload="metadata"
+              poster={toMediaUrl(activeProductVideo.poster) || '/images/product-shoot/01-melanex-serum.jpg'}
+              preload={isNearProduct ? 'metadata' : 'none'}
               ref={productVideoRef}
-              src={activeProductVideo.src}
+              src={isNearProduct ? toMediaUrl(activeProductVideo.src) : undefined}
               style={{ backgroundColor: 'transparent', background: 'transparent', objectFit: 'cover' }}
             />
 
@@ -1825,7 +1949,7 @@ function ProductShoot() {
               Every curve, reflection, and tactile grain captured in crisp studio resolution. Our commercial product films blend cinematic lighting with high-precision macro movement.
             </p>
             <div className="film-active-meta-pill">
-              <span className="film-active-index">Film 0{activeProductVideoIndex + 1} / 0{productShootVideos.length}</span>
+              <span className="film-active-index">Film {String(activeProductVideoIndex + 1).padStart(2, '0')} / {String(productShootVideos.length).padStart(2, '0')}</span>
               <span className="film-active-title">{activeProductVideo.title}</span>
             </div>
 
@@ -1840,33 +1964,7 @@ function ProductShoot() {
                     onClick={() => setActiveProductVideoIndex(idx)}
                     type="button"
                   >
-                    0{idx + 1}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="product-playlist-wrap">
-              <span className="product-playlist-label">Product Films Reel Catalog:</span>
-              <div className="product-playlist-list">
-                {productShootVideos.map((video, idx) => (
-                  <button
-                    aria-label={`Switch to ${video.title}`}
-                    className={`product-playlist-item ${activeProductVideoIndex === idx ? 'active' : ''}`}
-                    key={`item-${video.id}`}
-                    onClick={() => setActiveProductVideoIndex(idx)}
-                    type="button"
-                  >
-                    <div className="product-playlist-item-left">
-                      <span className="product-playlist-num">0{idx + 1}</span>
-                      <div className="product-playlist-item-text">
-                        <strong className="product-playlist-title">{video.title}</strong>
-                        <span className="product-playlist-tag">{video.tag} · {video.category}</span>
-                      </div>
-                    </div>
-                    <span className="product-playlist-indicator">
-                      {activeProductVideoIndex === idx ? <Play size={12} /> : <ChevronRight size={13} />}
-                    </span>
+                    {String(idx + 1).padStart(2, '0')}
                   </button>
                 ))}
               </div>
@@ -1948,7 +2046,7 @@ function ProductShoot() {
                     tabIndex={0}
                   >
                     <div className="product-marquee-img-box">
-                      <img alt={product.alt} loading="lazy" src={product.image} />
+                      <img alt={product.alt} decoding="async" loading={isNearProduct ? 'eager' : 'lazy'} src={toMediaUrl(product.image)} />
                       <span className="product-marquee-zoom">
                         <ArrowUpRight size={16} />
                       </span>
@@ -1973,7 +2071,7 @@ function ProductShoot() {
                     tabIndex={0}
                   >
                     <div className="product-marquee-img-box">
-                      <img alt={product.alt} loading="lazy" src={product.image} />
+                      <img alt={product.alt} decoding="async" loading={isNearProduct ? 'eager' : 'lazy'} src={toMediaUrl(product.image)} />
                       <span className="product-marquee-zoom">
                         <ArrowUpRight size={16} />
                       </span>
@@ -2030,8 +2128,8 @@ function ProductShoot() {
                 alt={productShootImages[lightboxIndex].alt}
                 className="lightbox-main-img"
                 decoding="async"
-                loading="lazy"
-                src={productShootImages[lightboxIndex].image}
+                loading="eager"
+                src={toMediaUrl(productShootImages[lightboxIndex].image)}
               />
             </div>
 
@@ -2062,479 +2160,6 @@ function ProductShoot() {
           </div>
         </div>
       )}
-    </section>
-  )
-}
-
-/* ========================================================
-   Branding Shoot & Content Creation Section
-   ======================================================== */
-const brandingShootReels = [
-  {
-    id: 'brand-commercial-film',
-    title: 'Viyana Brand Commercial & Visual Narrative Reel',
-    tag: 'Hero Brand Film',
-    badge: '01 / Commercial Master',
-    src: '/viyana-commercial-reel.mp4',
-    description: 'High-production brand film engineered with strong emotional hooks, bold cinematography, and deliberate commercial pacing.',
-  },
-  {
-    id: 'social-growth-reels',
-    title: 'Social-First Vertical Reels & Performance UGC Suite',
-    tag: '9:16 Social Reel',
-    badge: '02 / Social Content',
-    src: '/showreel-hero-4k.mp4',
-    description: 'High-retention 9:16 vertical video suites tailored for Instagram Reels, YouTube Shorts, and paid Meta performance ads.',
-  },
-  {
-    id: 'founder-executive-story',
-    title: 'Founder Narrative & Executive Thought-Leadership',
-    tag: 'Founder Story',
-    badge: '03 / Leadership Story',
-    src: '/videos/product-commercial-render.mp4',
-    description: 'Documentary-style founder origins and executive storytelling designed to build unshakeable customer and investor trust.',
-  },
-]
-
-type BrandingImage = {
-  id: string
-  title: string
-  category: string
-  tag: string
-  image: string
-  alt: string
-  description: string
-  badge: string
-}
-
-const brandingShootImages: BrandingImage[] = [
-  {
-    id: 'dtc-packaging-launch',
-    title: 'DTC Brand Packaging & Visual System',
-    category: 'DTC Content',
-    tag: 'Product Ecosystem & Packaging',
-    badge: '01 / DTC Launch',
-    image: '/images/product-shoot/01-melanex-serum.jpg',
-    alt: 'DTC skincare brand packaging visual system created by Viyana Productions',
-    description: 'Clean reflection lighting and razor-sharp macro photography engineered to build instant consumer desire.',
-  },
-  {
-    id: 'dewexa-luxury-cream',
-    title: 'Tactile Macro Product & Packaging Study',
-    category: 'DTC Content',
-    tag: 'Cosmetic Architecture & Light',
-    badge: '02 / Texture Study',
-    image: '/images/product-shoot/03-dewexa-cloud-cream.jpg',
-    alt: 'Dewexa dermal bio cloud cream studio packaging visual by Viyana Productions',
-    description: 'Gold metallic reflection and textured packaging captured with high-fidelity studio optics.',
-  },
-  {
-    id: 'lifestyle-contextual-campaign',
-    title: 'Heritage Lifestyle & Contextual Campaign',
-    category: 'Brand Identity',
-    tag: 'Cultural Heritage & Modern Styling',
-    badge: '03 / Heritage Lookbook',
-    image: '/images/model-shoot/01-emerald-saree-model.jpg',
-    alt: 'Viyana Productions lifestyle and brand campaign in emerald silk and gold jewellery',
-    description: 'Human emotion paired with cultural elegance for high-engagement brand campaigns.',
-  },
-  {
-    id: 'editorial-contemporary-saree',
-    title: 'Contemporary Editorial & Campaign Lookbook',
-    category: 'Brand Identity',
-    tag: 'High Fashion & Art Direction',
-    badge: '04 / Editorial Campaign',
-    image: '/images/model-shoot/02-black-sequin-saree.jpg',
-    alt: 'Contemporary editorial saree lookbook photographed by Viyana Productions',
-    description: 'Dramatic chiaroscuro studio lighting engineered for national brand campaigns.',
-  },
-  {
-    id: 'serum-dispenser-study',
-    title: 'Packaging Typography & Macro Bottle Form',
-    category: 'DTC Content',
-    tag: 'Studio Lighting & Optics',
-    badge: '05 / Macro Optics',
-    image: '/images/product-shoot/06-genex-serum.jpg',
-    alt: 'Genex revitalizing face serum packaging detail photographed by Viyana Productions',
-    description: 'Precision macro lighting highlighting typography, frosted glass, and formulation clarity.',
-  },
-]
-
-function BrandingShoot({ onSelectService }: { onSelectService?: (service: string) => void }) {
-  const [activeReelIndex, setActiveReelIndex] = useState(0)
-  const [isReelMuted, setIsReelMuted] = useState(true)
-  const [isReelPlaying, setIsReelPlaying] = useState(true)
-  const [activeFilter, setActiveFilter] = useState('All')
-  const [brandingLightboxIndex, setBrandingLightboxIndex] = useState<number | null>(null)
-
-  const activeReel = brandingShootReels[activeReelIndex]
-  const reelVideoRef = useRef<HTMLVideoElement>(null)
-  const brandingSliderRef = useRef<HTMLDivElement>(null)
-  useVideoInView(reelVideoRef, isReelPlaying)
-
-  const handlePrevReel = () => {
-    setActiveReelIndex((prev) => (prev === 0 ? brandingShootReels.length - 1 : prev - 1))
-  }
-
-  const handleNextReel = () => {
-    setActiveReelIndex((prev) => (prev === brandingShootReels.length - 1 ? 0 : prev + 1))
-  }
-
-  const toggleReelPlay = () => {
-    if (!reelVideoRef.current) return
-    if (isReelPlaying) {
-      reelVideoRef.current.pause()
-      setIsReelPlaying(false)
-    } else {
-      reelVideoRef.current.play()
-      setIsReelPlaying(true)
-    }
-  }
-
-  const toggleReelMute = () => {
-    if (!reelVideoRef.current) return
-    reelVideoRef.current.muted = !isReelMuted
-    setIsReelMuted(!isReelMuted)
-  }
-
-  useEffect(() => {
-    if (reelVideoRef.current) {
-      reelVideoRef.current.currentTime = 0
-      reelVideoRef.current.play().then(() => setIsReelPlaying(true)).catch(() => {})
-    }
-  }, [activeReelIndex])
-
-  const scrollBrandingSlider = (direction: 'prev' | 'next') => {
-    if (!brandingSliderRef.current) return
-    const container = brandingSliderRef.current
-    const card = container.querySelector<HTMLElement>('.branding-shot-slide')
-    const step = (card ? card.offsetWidth + 22 : 340)
-    const maxScroll = container.scrollWidth - container.clientWidth
-
-    if (direction === 'next') {
-      if (container.scrollLeft + step >= maxScroll - 15) {
-        container.scrollTo({ left: 0, behavior: 'smooth' })
-      } else {
-        container.scrollBy({ left: step, behavior: 'smooth' })
-      }
-    } else {
-      if (container.scrollLeft <= 15) {
-        container.scrollTo({ left: maxScroll, behavior: 'smooth' })
-      } else {
-        container.scrollBy({ left: -step, behavior: 'smooth' })
-      }
-    }
-  }
-
-  const filteredImages = activeFilter === 'All'
-    ? brandingShootImages
-    : brandingShootImages.filter((b) => b.category === activeFilter)
-
-  const handleBrandingLightboxPrev = () => {
-    if (brandingLightboxIndex === null) return
-    setBrandingLightboxIndex((prev) => (prev === 0 ? brandingShootImages.length - 1 : (prev ?? 1) - 1))
-  }
-
-  const handleBrandingLightboxNext = () => {
-    if (brandingLightboxIndex === null) return
-    setBrandingLightboxIndex((prev) => (prev === brandingShootImages.length - 1 ? 0 : (prev ?? 0) + 1))
-  }
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (brandingLightboxIndex === null) return
-      if (e.key === 'Escape') setBrandingLightboxIndex(null)
-      if (e.key === 'ArrowLeft') handleBrandingLightboxPrev()
-      if (e.key === 'ArrowRight') handleBrandingLightboxNext()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [brandingLightboxIndex])
-
-  return (
-    <section className="branding-shoot section-pad" id="branding-shoot">
-      <div className="branding-shoot-heading" data-reveal>
-        <div>
-          <Eyebrow>Branding shoot &amp; Content creation · Digital identity</Eyebrow>
-          <h2 className="section-title branding-title">Branding Shoot &amp; <em>Content Creation.</em></h2>
-        </div>
-        <p className="section-note">
-          From high-hook vertical social reels to premium founder films and brand lookbooks.<br />
-          We engineer visual content designed for modern digital consumption, brand equity, and commercial conversion.
-        </p>
-      </div>
-
-      {/* Main Branding Cinema Video Player & Side Suite Panel */}
-      <div className="branding-film-layout" data-reveal>
-        <figure className="branding-film">
-          <div className="branding-cinema-container">
-            <video
-              aria-label={activeReel.title}
-              autoPlay
-              className="branding-cinema-video"
-              key={activeReel.src}
-              loop
-              muted={isReelMuted}
-              playsInline
-              poster="/images/model-shoot/02-black-sequin-saree.jpg"
-              preload="metadata"
-              ref={reelVideoRef}
-              src={activeReel.src}
-            />
-
-            <div className="branding-film-tag">
-              <span className="live-dot" />
-              <span>{activeReel.tag} · {activeReel.badge}</span>
-            </div>
-
-            {/* Quick Floating Previous & Next Buttons */}
-            <button
-              aria-label="Previous branding reel"
-              className="branding-video-arrow branding-video-prev"
-              onClick={handlePrevReel}
-              type="button"
-            >
-              <ChevronLeft size={22} />
-            </button>
-            <button
-              aria-label="Next branding reel"
-              className="branding-video-arrow branding-video-next"
-              onClick={handleNextReel}
-              type="button"
-            >
-              <ChevronRight size={22} />
-            </button>
-
-            {/* In-video quick mute & play controls */}
-            <div className="branding-video-actions">
-              <button
-                aria-label={isReelMuted ? 'Unmute video' : 'Mute video'}
-                className="branding-video-pill"
-                onClick={toggleReelMute}
-                type="button"
-              >
-                {isReelMuted ? <VolumeX size={12} /> : <Volume2 size={12} />}
-                <span>{isReelMuted ? 'Unmute' : 'Mute'}</span>
-              </button>
-              <button
-                aria-label={isReelPlaying ? 'Pause video' : 'Play video'}
-                className="branding-video-pill"
-                onClick={toggleReelPlay}
-                type="button"
-              >
-                {isReelPlaying ? <Pause size={12} /> : <Play size={12} />}
-                <span>{isReelPlaying ? 'Pause' : 'Play'}</span>
-              </button>
-            </div>
-          </div>
-
-          <figcaption>
-            <div>
-              <strong>{activeReel.title}</strong>
-              <span className="branding-film-sub">{activeReel.description}</span>
-            </div>
-            <span>{activeReel.badge}</span>
-          </figcaption>
-        </figure>
-
-        {/* Side Panel: Content Suite Packages & Pillar Cards */}
-        <div className="branding-film-side">
-          <div className="branding-side-card">
-            <span className="branding-side-mark">BRAND / 02</span>
-            <h3 className="branding-side-title">Engineered For Modern Digital Growth.</h3>
-            <p className="branding-side-desc">
-              We create cohesive visual libraries that power high-converting social campaigns, web launches, founder profiles, and retail lookbooks.
-            </p>
-            <div className="film-active-meta-pill">
-              <span className="film-active-index">Reel 0{activeReelIndex + 1} / 0{brandingShootReels.length}</span>
-              <span className="film-active-title">{activeReel.title}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Branding Stills & Lookbook Slider with Previous & Next Navigation Buttons */}
-      <div className="branding-stills-section" data-reveal>
-        <div className="branding-stills-controls-bar">
-          <div className="branding-stills-meta">
-            <span className="branding-shoot-index">Brand Stills &amp; Lookbooks · 01 — 05</span>
-            <p className="branding-stills-desc">
-              Contextual brand imagery, executive leadership portraits, and aesthetic packaging details designed for omnichannel presence.
-            </p>
-          </div>
-
-          <div className="branding-stills-actions">
-            <div className="branding-category-filters">
-              {['All', 'Brand Identity', 'DTC Content', 'Founder Story'].map((filter) => (
-                <button
-                  className={`branding-filter-chip ${activeFilter === filter ? 'active' : ''}`}
-                  key={filter}
-                  onClick={() => setActiveFilter(filter)}
-                  type="button"
-                >
-                  {filter === 'All' ? `All (${brandingShootImages.length})` : filter}
-                </button>
-              ))}
-            </div>
-
-            {/* Previous and Next Navigation Buttons */}
-            <div className="branding-slider-nav-btns">
-              <button
-                aria-label="Previous branding photo"
-                className="branding-slider-btn"
-                onClick={() => scrollBrandingSlider('prev')}
-                type="button"
-              >
-                <ChevronLeft size={16} />
-                <span>Previous</span>
-              </button>
-              <button
-                aria-label="Next branding photo"
-                className="branding-slider-btn"
-                onClick={() => scrollBrandingSlider('next')}
-                type="button"
-              >
-                <span>Next</span>
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Horizontal Slider Wrapper with Edge Chevron Arrows */}
-        <div className="branding-slider-wrapper">
-          <button
-            aria-label="Previous image"
-            className="branding-carousel-arrow branding-carousel-prev"
-            onClick={() => scrollBrandingSlider('prev')}
-            type="button"
-          >
-            <ChevronLeft size={22} />
-          </button>
-          <button
-            aria-label="Next image"
-            className="branding-carousel-arrow branding-carousel-next"
-            onClick={() => scrollBrandingSlider('next')}
-            type="button"
-          >
-            <ChevronRight size={22} />
-          </button>
-
-          <div className="branding-slider-track" ref={brandingSliderRef}>
-            {filteredImages.map((item) => {
-              const originalIndex = brandingShootImages.findIndex((p) => p.id === item.id)
-              return (
-                <figure
-                  className={`branding-shot-slide branding-shot-${originalIndex + 1}`}
-                  key={item.id}
-                  onClick={() => setBrandingLightboxIndex(originalIndex)}
-                >
-                  <div className="branding-shot-image">
-                    <img
-                      alt={item.alt}
-                      decoding="async"
-                      loading="lazy"
-                      src={item.image}
-                    />
-                    <span className="branding-shot-number">0{originalIndex + 1}</span>
-                    <span className="branding-shot-badge">{item.badge}</span>
-                    <span className="branding-shot-zoom">
-                      <ArrowUpRight size={16} />
-                    </span>
-                  </div>
-                  <figcaption>
-                    <div>
-                      <span className="branding-shot-tag">{item.tag}</span>
-                      <h3>{item.title}</h3>
-                      <p className="branding-shot-caption">{item.description}</p>
-                    </div>
-                    <ArrowUpRight aria-hidden="true" size={17} strokeWidth={1.5} />
-                  </figcaption>
-                </figure>
-              )
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Lightbox Modal */}
-      {brandingLightboxIndex !== null && (
-        <div className="product-lightbox-overlay" onClick={() => setBrandingLightboxIndex(null)}>
-          <div className="product-lightbox-modal" onClick={(e) => e.stopPropagation()}>
-            <button
-              aria-label="Close lightbox"
-              className="lightbox-close-btn"
-              onClick={() => setBrandingLightboxIndex(null)}
-              type="button"
-            >
-              <X size={20} />
-            </button>
-
-            <button
-              aria-label="Previous photo"
-              className="lightbox-nav-arrow lightbox-prev"
-              onClick={handleBrandingLightboxPrev}
-              type="button"
-            >
-              <ChevronLeft size={22} />
-            </button>
-
-            <div className="lightbox-image-container">
-              <img
-                alt={brandingShootImages[brandingLightboxIndex].alt}
-                className="lightbox-main-img"
-                decoding="async"
-                loading="lazy"
-                src={brandingShootImages[brandingLightboxIndex].image}
-              />
-            </div>
-
-            <button
-              aria-label="Next photo"
-              className="lightbox-nav-arrow lightbox-next"
-              onClick={handleBrandingLightboxNext}
-              type="button"
-            >
-              <ChevronRight size={22} />
-            </button>
-
-            <div className="lightbox-info-bar">
-              <div className="lightbox-details">
-                <span className="lightbox-count">
-                  0{brandingLightboxIndex + 1} / 0{brandingShootImages.length} · {brandingShootImages[brandingLightboxIndex].badge}
-                </span>
-                <h3>{brandingShootImages[brandingLightboxIndex].title}</h3>
-                <p>{brandingShootImages[brandingLightboxIndex].description}</p>
-              </div>
-
-              <div className="lightbox-thumbnails">
-                {brandingShootImages.map((b, idx) => (
-                  <button
-                    aria-label={`View photo ${idx + 1}`}
-                    className={`lightbox-thumb-btn ${brandingLightboxIndex === idx ? 'active' : ''}`}
-                    key={b.id}
-                    onClick={() => setBrandingLightboxIndex(idx)}
-                    type="button"
-                  >
-                    <img alt="" src={b.image} />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="branding-shoot-outro" data-reveal>
-        <span>Looking for a monthly content creation retainer or complete brand visual relaunch?</span>
-        <a
-          className="branding-cta-inline-btn"
-          href="https://viyana.productions/contact"
-        >
-          <span>Book a Branding Shoot</span>
-          <ArrowUpRight size={16} />
-        </a>
-      </div>
     </section>
   )
 }
@@ -2730,147 +2355,304 @@ function PodcastShoot({ onSelectService: _onSelectService }: { onSelectService?:
 }
 
 /* ========================================================
-   Influencer Shoot & Creator Series Section
+   Advertisement Campaigns Section
    ======================================================== */
-const influencerReels: InfluencerNativeReel[] = [
+const advertisementFilms = [
   {
-    isNative: true,
-    id: 'Df4pDL5ytL6',
-    videoSrc: '/final-output.mp4',
-    poster: '/reel-01-poster.jpg',
-    title: 'Featured Influencer Film · 4K Edition',
-    tag: 'Creator Showcase',
-    badge: '01 / Featured Reel',
-    url: 'https://www.instagram.com/reel/Df4pDL5ytL6/?dmpr=ZTB6bW43NDJ1aWdn',
-  },
-  {
-    isNative: true,
-    id: 'volpue-influencer-master',
-    videoSrc: '/final-render-video-volpue.mp4',
-    poster: '/reel-02-poster.jpg',
-    title: 'Influencer Lifestyle Editorial Motion Master',
-    tag: 'Lifestyle Motion',
-    badge: '02 / Creator Cinema',
-    url: 'https://www.instagram.com/reel/Df4pDL5ytL6/?dmpr=ZTB6bW43NDJ1aWdn',
-  },
-  {
-    isNative: true,
-    id: 'DfPiKmuMugc',
-    videoSrc: '/viyana-commercial-reel.mp4',
-    poster: '/images/model-shoot/01-emerald-saree-model.jpg',
-    title: 'Model & Brand Fashion Reel',
-    tag: 'Fashion Reel',
-    badge: '03 / Brand Collab',
-    url: 'https://www.instagram.com/reel/DfPiKmuMugc/?exln=MXdzcmd4MTB1YXVjYw==',
-  },
-  {
-    isNative: true,
-    id: 'DfCi048T8Jz',
-    videoSrc: '/viyana-production-final-video.mp4',
-    poster: '/images/model-shoot/02-black-sequin-saree.jpg',
-    title: 'Style Motion & High-Fashion Aesthetics Cut',
-    tag: 'Viral Reel',
-    badge: '04 / Viral Style',
-    url: 'https://www.instagram.com/reel/DfCi048T8Jz/?dlrf=NHFnNzgxanY5dGpp',
-  },
-  {
-    isNative: true,
-    id: 'creator-editorial-runway',
-    videoSrc: '/2.mp4',
-    poster: '/images/model-shoot/03-temple-heritage-pose.jpg',
-    title: 'Editorial Model Portrait & Comp-Card Reel',
-    tag: 'Editorial Motion',
-    badge: '05 / Runway Cut',
-    url: 'https://www.instagram.com/reel/Df4pDL5ytL6/?dmpr=ZTB6bW43NDJ1aWdn',
+    id: 'ad-rohith-worexa',
+    title: 'Worexa Technologies — Brand Advertisement Film',
+    tag: 'Brand Ad',
+    category: 'Corporate & Digital Ad',
+    badge: '01 / Worexa Commercial',
+    src: '/videos/ROHITH AD-compressed.mp4',
+    poster: '/images/advertisement/thumb-rohith-ad.jpg',
+    description:
+      'Strategic executive storytelling and high-retention commercial framing crafted for Worexa Technologies across digital and social platforms.',
   },
 ]
 
-function InfluencerShoot({ onSelectService: _onSelectService }: { onSelectService?: (service: string) => void }) {
-  const influencerSliderRef = useRef<HTMLDivElement>(null)
+function AdvertisementShoot({ onSelectService }: { onSelectService?: (service: string) => void }) {
+  const [activeAdIndex, setActiveAdIndex] = useState(0)
+  const [isAdPlaying, setIsAdPlaying] = useState(true)
+  const [isAdMuted, setIsAdMuted] = useState(true)
+  const adSectionRef = useRef<HTMLElement>(null)
+  const adVideoRef = useRef<HTMLVideoElement>(null)
+  const isNearAd = useNearViewport(adSectionRef)
+  useVideoInView(adVideoRef, isAdPlaying, isNearAd)
 
-  const scrollInfluencerSlider = (direction: 'prev' | 'next') => {
-    if (!influencerSliderRef.current) return
-    const container = influencerSliderRef.current
-    const cards = Array.from(container.querySelectorAll<HTMLElement>('.influencer-reel-card'))
-    if (!cards.length) return
+  const activeAd = advertisementFilms[activeAdIndex]
 
-    const currentScroll = container.scrollLeft
-    const maxScroll = container.scrollWidth - container.clientWidth
+  useEffect(() => {
+    if (isNearAd && adVideoRef.current) {
+      adVideoRef.current.currentTime = 0
+      adVideoRef.current.play().then(() => setIsAdPlaying(true)).catch(() => {})
+    }
+  }, [activeAdIndex, isNearAd])
 
-    if (direction === 'next') {
-      const nextCard = cards.find((c) => c.offsetLeft > currentScroll + 20)
-      if (nextCard) {
-        container.scrollTo({ left: nextCard.offsetLeft - 16, behavior: 'smooth' })
-      } else {
-        container.scrollTo({ left: 0, behavior: 'smooth' })
-      }
+  const handlePrevAd = () => {
+    setActiveAdIndex((prev) => (prev === 0 ? advertisementFilms.length - 1 : prev - 1))
+  }
+
+  const handleNextAd = () => {
+    setActiveAdIndex((prev) => (prev === advertisementFilms.length - 1 ? 0 : prev + 1))
+  }
+
+  const toggleAdPlay = () => {
+    if (!adVideoRef.current) return
+    if (adVideoRef.current.paused) {
+      adVideoRef.current.play().then(() => setIsAdPlaying(true)).catch(() => {})
     } else {
-      const prevCards = cards.filter((c) => c.offsetLeft < currentScroll - 20)
-      if (prevCards.length > 0) {
-        const target = prevCards[prevCards.length - 1]
-        container.scrollTo({ left: target.offsetLeft - 16, behavior: 'smooth' })
-      } else {
-        container.scrollTo({ left: maxScroll, behavior: 'smooth' })
-      }
+      adVideoRef.current.pause()
+      setIsAdPlaying(false)
     }
   }
 
+  const toggleAdMute = () => {
+    if (!adVideoRef.current) return
+    adVideoRef.current.muted = !isAdMuted
+    setIsAdMuted(!isAdMuted)
+  }
+
   return (
-    <section className="influencer-shoot section-pad" id="influencer-shoot">
-      <div className="influencer-shoot-heading" data-reveal>
-        {/* Previous & Next Navigation Buttons Kept First */}
-        <div className="influencer-top-nav-btns">
-          <button
-            aria-label="Previous reel"
-            className="influencer-nav-arrow-btn"
-            onClick={() => scrollInfluencerSlider('prev')}
-            type="button"
-          >
-            <ChevronLeft size={16} />
-            <span>Previous</span>
-          </button>
-          <button
-            aria-label="Next reel"
-            className="influencer-nav-arrow-btn"
-            onClick={() => scrollInfluencerSlider('next')}
-            type="button"
-          >
-            <span>Next</span>
-            <ChevronRight size={16} />
-          </button>
-        </div>
-
+    <section className="advertisement-shoot section-pad" id="advertisement-shoot" ref={adSectionRef}>
+      <div className="advertisement-shoot-heading" data-reveal>
         <div>
-          <Eyebrow>Influencer &amp; Creator Reels</Eyebrow>
-          <h2 className="section-title">Influencer Shoot <em>Reels.</em></h2>
+          <Eyebrow>Commercial Ads &amp; Brand Campaigns · Broadcast &amp; Digital</Eyebrow>
+          <h2 className="section-title">
+            Advertisement <em>Campaigns.</em>
+          </h2>
+        </div>
+        <p className="section-note">
+          High-impact commercial films engineered to command attention, communicate brand authority, and drive measurable audience conversion.
+        </p>
+      </div>
+
+      <div className="advertisement-layout" data-reveal>
+        {/* Left: Sleek Portrait Advertisement Video Frame */}
+        <figure className="advertisement-video-card">
+          <div className="advertisement-video-frame">
+            <video
+              aria-label={activeAd.title}
+              className="advertisement-video-el"
+              key={activeAd.src}
+              loop
+              muted={isAdMuted}
+              playsInline
+              poster={toMediaUrl(activeAd.poster)}
+              preload={isNearAd ? 'metadata' : 'none'}
+              ref={adVideoRef}
+              src={isNearAd ? toMediaUrl(activeAd.src) : undefined}
+            />
+
+            <div className="advertisement-video-tag">
+              <span className="live-dot" />
+              <span>{activeAd.badge}</span>
+            </div>
+
+            {advertisementFilms.length > 1 && (
+              <>
+                <button
+                  aria-label="Previous advertisement"
+                  className="advertisement-video-arrow advertisement-video-prev"
+                  onClick={handlePrevAd}
+                  type="button"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <button
+                  aria-label="Next advertisement"
+                  className="advertisement-video-arrow advertisement-video-next"
+                  onClick={handleNextAd}
+                  type="button"
+                >
+                  <ChevronRight size={20} />
+                </button>
+              </>
+            )}
+
+            <div className="advertisement-video-actions">
+              <button
+                aria-label={isAdMuted ? 'Unmute advertisement' : 'Mute advertisement'}
+                className="advertisement-video-pill"
+                onClick={toggleAdMute}
+                type="button"
+              >
+                {isAdMuted ? <VolumeX size={12} /> : <Volume2 size={12} />}
+                <span>{isAdMuted ? 'Unmute' : 'Mute'}</span>
+              </button>
+              <button
+                aria-label={isAdPlaying ? 'Pause advertisement' : 'Play advertisement'}
+                className="advertisement-video-pill"
+                onClick={toggleAdPlay}
+                type="button"
+              >
+                {isAdPlaying ? <Pause size={12} /> : <Play size={12} />}
+                <span>{isAdPlaying ? 'Pause' : 'Play'}</span>
+              </button>
+            </div>
+          </div>
+        </figure>
+
+        {/* Right: Editorial Details & Interactive Campaign Selector */}
+        <div className="advertisement-side-card">
+          <div className="advertisement-side-top">
+            <span className="advertisement-side-mark">AD / CAMPAIGNS</span>
+            <h3 className="advertisement-side-title">
+              Storytelling Built For Brand Recall &amp; Conversion.
+            </h3>
+            <p className="advertisement-side-desc">
+              {activeAd.description}
+            </p>
+
+            <div className="advertisement-specs-row">
+              <span><Tv size={14} /> Digital &amp; Broadcast TVC</span>
+              <span><Target size={14} /> High-Retention Hooks</span>
+              <span><Clapperboard size={14} /> 4K Commercial Finishing</span>
+            </div>
+          </div>
+
+          <div className="advertisement-playlist-wrap">
+            <span className="advertisement-playlist-label">Advertisement Films Catalog:</span>
+            <div className="advertisement-playlist-list">
+              {advertisementFilms.map((film, idx) => (
+                <button
+                  aria-label={`Play ${film.title}`}
+                  className={`advertisement-playlist-item ${activeAdIndex === idx ? 'active' : ''}`}
+                  key={film.id}
+                  onClick={() => setActiveAdIndex(idx)}
+                  type="button"
+                >
+                  <div className="advertisement-playlist-left">
+                    <span className="advertisement-playlist-num">0{idx + 1}</span>
+                    <div className="advertisement-playlist-meta">
+                      <strong>{film.title}</strong>
+                      <span>{film.tag} · {film.category}</span>
+                    </div>
+                  </div>
+                  <span className="advertisement-playlist-icon">
+                    {activeAdIndex === idx ? <Play size={12} /> : <ChevronRight size={14} />}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="advertisement-cta-row">
+            <a
+              className="advertisement-cta-btn"
+              href="https://viyana.productions/contact"
+              onClick={(e) => {
+                if (onSelectService) {
+                  e.preventDefault()
+                  onSelectService('Advertisement')
+                }
+              }}
+            >
+              <span>Book an Ad Campaign</span>
+              <ArrowUpRight size={15} />
+            </a>
+            <a
+              className="advertisement-secondary-link"
+              href="/work/advertisement"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <span>Full Case Study</span>
+              <ArrowRight size={14} />
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+const graphicDesignImages = [
+  { image: '/images/product-shoot/10-antique-gold-bangles-sculptural.jpg', alt: 'Antique gold bangles product shoot visual' },
+  { image: '/images/product-shoot/01-melanex-serum.jpg', alt: 'Melanex skincare serum product shoot visual' },
+  { image: '/images/product-shoot/07-antique-gold-necklace-chess.jpg', alt: 'Heritage gold necklace product shoot visual' },
+  { image: '/images/product-shoot/06-luxury-skincare-composition.jpg', alt: 'Luxury skincare bottle composition visual' },
+  { image: '/images/product-shoot/11-pearl-butterfly-gold-chain-nest.jpg', alt: 'Pearl butterfly fine gold chain product still' },
+  { image: '/images/model-shoot/01-emerald-saree-model.jpg', alt: 'Emerald saree model portfolio portrait' },
+  { image: '/images/model-shoot/DSC06200 .jpg', alt: 'Midnight gold-bordered saree model portfolio portrait' },
+  { image: '/images/model-shoot/IMG_0656 .jpg', alt: 'Crimson heritage jewellery model portfolio portrait' },
+  { image: '/images/model-shoot/DSC017321.jpg', alt: 'Editorial studio model portfolio frame' },
+  { image: '/images/model-shoot/IMG_0833.jpg', alt: 'Lavender silk drape model portfolio portrait' },
+]
+
+function GraphicDesignShoot() {
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null)
+
+  const handlePrevImg = () => {
+    if (lightboxIdx === null) return
+    setLightboxIdx((prev) => (prev === 0 ? graphicDesignImages.length - 1 : (prev ?? 1) - 1))
+  }
+
+  const handleNextImg = () => {
+    if (lightboxIdx === null) return
+    setLightboxIdx((prev) => (prev === graphicDesignImages.length - 1 ? 0 : (prev ?? 0) + 1))
+  }
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (lightboxIdx === null) return
+      if (e.key === 'Escape') setLightboxIdx(null)
+      if (e.key === 'ArrowLeft') handlePrevImg()
+      if (e.key === 'ArrowRight') handleNextImg()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [lightboxIdx])
+
+  return (
+    <section className="graphic-design-shoot section-pad" id="graphic-design">
+      <div className="graphic-design-heading" data-reveal>
+        <div>
+          <Eyebrow>Graphic Design &amp; Visual Identity · Product &amp; Model Stills</Eyebrow>
+          <h2 className="section-title">Graphic <em>Design.</em></h2>
         </div>
       </div>
 
-      <div className="influencer-slider-wrapper" data-reveal>
-        <button
-          aria-label="Previous reel"
-          className="influencer-edge-btn influencer-edge-prev"
-          onClick={() => scrollInfluencerSlider('prev')}
-          type="button"
-        >
-          <ChevronLeft size={22} />
-        </button>
-
-        <button
-          aria-label="Next reel"
-          className="influencer-edge-btn influencer-edge-next"
-          onClick={() => scrollInfluencerSlider('next')}
-          type="button"
-        >
-          <ChevronRight size={22} />
-        </button>
-
-        <div className="influencer-reels-track" ref={influencerSliderRef}>
-          {influencerReels.map((reel) => (
-            <InfluencerReelItem key={reel.id} reel={reel} />
-          ))}
-        </div>
+      {/* Images-only 5 + 5 Grid (5 Product Shoot + 5 Model Portfolio) */}
+      <div className="graphic-design-grid" data-reveal>
+        {graphicDesignImages.map((item, idx) => (
+          <button
+            key={item.image}
+            type="button"
+            className="graphic-design-card"
+            onClick={() => setLightboxIdx(idx)}
+            aria-label={item.alt}
+          >
+            <img alt={item.alt} decoding="async" loading="lazy" src={toMediaUrl(item.image)} />
+          </button>
+        ))}
       </div>
+
+      {lightboxIdx !== null && (
+        <div className="lightbox-overlay" onClick={() => setLightboxIdx(null)} role="dialog" aria-modal="true">
+          <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
+            <button
+              aria-label="Close lightbox"
+              className="lightbox-close-btn"
+              onClick={() => setLightboxIdx(null)}
+              type="button"
+            >
+              <X size={22} />
+            </button>
+            <button aria-label="Previous image" className="lightbox-nav-btn prev" onClick={handlePrevImg} type="button">
+              <ChevronLeft size={26} />
+            </button>
+            <img
+              alt={graphicDesignImages[lightboxIdx].alt}
+              className="lightbox-main-img"
+              src={toMediaUrl(graphicDesignImages[lightboxIdx].image)}
+            />
+            <button aria-label="Next image" className="lightbox-nav-btn next" onClick={handleNextImg} type="button">
+              <ChevronRight size={26} />
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   )
 }
@@ -3298,9 +3080,10 @@ function About() {
                 loop
                 muted={isReelMuted}
                 playsInline
-                preload="none"
+                poster="/images/video-thumbs/thumb-showreel-hero.jpg"
+                preload="auto"
                 ref={showreelVideoRef}
-                src="/showreel-hero-4k.mp4"
+                src="/showreel-1080p-fast.mp4"
               />
             </div>
 
@@ -3599,21 +3382,9 @@ function Services({ onSelectService }: { onSelectService?: (serviceTitle: string
                       <ArrowDownRight size={13} />
                     </a>
                   )}
-                  {service.number === '02' && (
-                    <a className="service-card-anchor-link" href="#branding-shoot">
-                      <span>Explore Branding &amp; Content</span>
-                      <ArrowDownRight size={13} />
-                    </a>
-                  )}
                   {service.number === '13' && (
                     <a className="service-card-anchor-link" href="#podcast-shoot">
                       <span>Explore Podcast Studio</span>
-                      <ArrowDownRight size={13} />
-                    </a>
-                  )}
-                  {service.number === '11' && (
-                    <a className="service-card-anchor-link" href="#influencer-shoot">
-                      <span>Watch Influencer Reels</span>
                       <ArrowDownRight size={13} />
                     </a>
                   )}
@@ -3668,21 +3439,9 @@ function Services({ onSelectService }: { onSelectService?: (serviceTitle: string
                     <ArrowDownRight size={13} />
                   </a>
                 )}
-                {service.number === '02' && (
-                  <a className="service-card-anchor-link" href="#branding-shoot">
-                    <span>Explore Branding &amp; Content</span>
-                    <ArrowDownRight size={13} />
-                  </a>
-                )}
                 {service.number === '13' && (
                   <a className="service-card-anchor-link" href="#podcast-shoot">
                     <span>Explore Podcast Studio</span>
-                    <ArrowDownRight size={13} />
-                  </a>
-                )}
-                {service.number === '11' && (
-                  <a className="service-card-anchor-link" href="#influencer-shoot">
-                    <span>Watch Influencer Reels</span>
                     <ArrowDownRight size={13} />
                   </a>
                 )}
@@ -3722,9 +3481,9 @@ function Footer() {
           <a href="#about">About</a>
           <a href="#model-shoot">Model shoot</a>
           <a href="#product-shoot">Product shoot</a>
-          <a href="#branding-shoot">Branding &amp; Content</a>
           <a href="#podcast-shoot">Podcast shoot</a>
-          <a href="#influencer-shoot">Influencer shoot</a>
+          <a href="#advertisement-shoot">Advertisement</a>
+          <a href="#graphic-design">Graphic design</a>
           <a href="#services">Services</a>
           <a href="https://viyana.productions/contact">Contact</a>
         </div>
@@ -3818,9 +3577,9 @@ function HomePage() {
       <div className="luxury-section-divider" />
       <ModelShoot />
       <ProductShoot />
-      <BrandingShoot onSelectService={handleSelectService} />
       <PodcastShoot onSelectService={handleSelectService} />
-      <InfluencerShoot onSelectService={handleSelectService} />
+      <AdvertisementShoot onSelectService={handleSelectService} />
+      <GraphicDesignShoot />
       <Services onSelectService={handleSelectService} />
       <div className="luxury-section-divider" />
     </main>
@@ -3847,233 +3606,37 @@ export default function App() {
       gsap.ticker.lagSmoothing(0)
     }
 
-        const context = gsap.context(() => {
-      const isSmallScreen = window.innerWidth <= 1024
-      // On mobile and tablet screens, disable horizontal translation offsets completely (xOffset = 0)
-      // to eliminate off-screen clipping and horizontal overflow, using smooth vertical fade-up
-      const xOffset = isSmallScreen ? 0 : 125
-      const yOffset = isSmallScreen ? 20 : 0
+    const context = gsap.context(() => {
+      // Refresh ScrollTrigger once images settle and keep media containers immediately visible
+      // so galleries/videos are never left hidden on fast scroll or layout shifts.
+      const handleMediaRefresh = () => ScrollTrigger.refresh()
+      window.addEventListener('load', handleMediaRefresh)
 
-      // 1. Headings: Eyebrow + Title glide from LEFT (desktop) or UP (mobile)
-      gsap.utils.toArray<HTMLElement>('.model-shoot-heading, .product-shoot-heading, .branding-shoot-heading, .podcast-shoot-heading, .influencer-shoot-heading, .about-heading, .contact-heading, .section-intro').forEach((heading) => {
+      // 1. Headings: Subtle glide without hiding galleries
+      gsap.utils.toArray<HTMLElement>('.model-shoot-heading, .product-shoot-heading, .podcast-shoot-heading, .influencer-shoot-heading, .advertisement-shoot-heading, .about-heading, .contact-heading, .section-intro').forEach((heading) => {
         const leftEl = heading.querySelector('div:first-child') || heading
-        const rightEl = heading.querySelector('.section-note, .influencer-top-nav-btns, .podcast-top-nav-btns, p')
-
         gsap.from(leftEl, {
-          autoAlpha: 0,
-          x: -xOffset,
-          y: yOffset,
-          duration: 1.05,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: heading, start: 'top 88%', once: true },
+          y: 18,
+          duration: 0.7,
+          ease: 'power2.out',
+          clearProps: 'transform',
+          scrollTrigger: { trigger: heading, start: 'top 95%', once: true },
         })
-
-        if (rightEl && rightEl !== leftEl) {
-          gsap.from(rightEl, {
-            autoAlpha: 0,
-            x: xOffset,
-            y: yOffset,
-            duration: 1.05,
-            ease: 'power3.out',
-            scrollTrigger: { trigger: heading, start: 'top 88%', once: true },
-          })
-        }
       })
 
-      // 2. Hero Section: Left content sweeps from LEFT, Right cinema player sweeps from RIGHT
-      gsap.from('.hero-content-side', {
-        autoAlpha: 0,
-        x: -xOffset,
-        y: yOffset,
-        duration: 1.15,
-        ease: 'power3.out',
-      })
-      gsap.from('.hero-video-side', {
-        autoAlpha: 0,
-        x: xOffset,
-        y: yOffset,
-        duration: 1.15,
-        delay: 0.1,
-        ease: 'power3.out',
-      })
-
-      // 3. About Us: Left Rotating Chakra Wheel from LEFT, Right Editorial Story from RIGHT
-      gsap.from('.about-wheel-side', {
-        autoAlpha: 0,
-        x: -xOffset,
-        y: yOffset,
-        scale: 0.94,
-        duration: 1.15,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.about-studio-layout', start: 'top 85%', once: true },
-      })
-      gsap.from('.about-editorial-side', {
-        autoAlpha: 0,
-        x: xOffset,
-        y: yOffset,
-        duration: 1.15,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.about-studio-layout', start: 'top 85%', once: true },
-      })
-
-      // 4. Model Shoot: Left video reel from LEFT, Right specifications & copy from RIGHT
-      gsap.from('.model-film', {
-        autoAlpha: 0,
-        x: -xOffset,
-        y: yOffset,
-        duration: 1.05,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.model-shoot-layout', start: 'top 85%', once: true },
-      })
-      gsap.from('.model-shoot-copy', {
-        autoAlpha: 0,
-        x: xOffset,
-        y: yOffset,
-        duration: 1.05,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.model-shoot-layout', start: 'top 85%', once: true },
-      })
-      gsap.from('.model-stills-controls-bar', {
-        autoAlpha: 0,
-        x: -xOffset,
-        y: yOffset,
-        duration: 1.0,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.model-stills-section', start: 'top 88%', once: true },
-      })
-      gsap.from('.model-slider-wrapper', {
-        autoAlpha: 0,
-        x: xOffset,
-        y: yOffset,
-        duration: 1.05,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.model-stills-section', start: 'top 88%', once: true },
-      })
-
-      // 5. Product Shoot: Left cinema container from LEFT, Right product details from RIGHT
-      gsap.from('.product-cinema-container', {
-        autoAlpha: 0,
-        x: -xOffset,
-        y: yOffset,
-        duration: 1.05,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.product-film-layout', start: 'top 85%', once: true },
-      })
-      gsap.from('.product-film-side', {
-        autoAlpha: 0,
-        x: xOffset,
-        y: yOffset,
-        duration: 1.05,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.product-film-layout', start: 'top 85%', once: true },
-      })
-      gsap.from('.product-stills-section', {
-        autoAlpha: 0,
-        x: xOffset,
-        y: yOffset,
-        duration: 1.05,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.product-stills-section', start: 'top 88%', once: true },
-      })
-
-      // 6. Branding Shoot: Left cinema video from LEFT, Right details from RIGHT
-      gsap.from('.branding-film', {
-        autoAlpha: 0,
-        x: -xOffset,
-        y: yOffset,
-        duration: 1.05,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.branding-film-layout', start: 'top 85%', once: true },
-      })
-      gsap.from('.branding-film-side', {
-        autoAlpha: 0,
-        x: xOffset,
-        y: yOffset,
-        duration: 1.05,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.branding-film-layout', start: 'top 85%', once: true },
-      })
-      gsap.from('.branding-stills-controls-bar', {
-        autoAlpha: 0,
-        x: -xOffset,
-        y: yOffset,
-        duration: 1.0,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.branding-stills-section', start: 'top 88%', once: true },
-      })
-      gsap.from('.branding-slider-wrapper', {
-        autoAlpha: 0,
-        x: xOffset,
-        y: yOffset,
-        duration: 1.05,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.branding-stills-section', start: 'top 88%', once: true },
-      })
-
-      // 7. Podcast Shoot: YouTube top line from LEFT, Instagram bottom line from RIGHT
-      gsap.from('.podcast-line-wrap:first-child', {
-        autoAlpha: 0,
-        x: -xOffset,
-        y: yOffset,
-        duration: 1.05,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.podcast-content-layout', start: 'top 85%', once: true },
-      })
-      gsap.from('.podcast-line-wrap:last-child', {
-        autoAlpha: 0,
-        x: xOffset,
-        y: yOffset,
-        duration: 1.05,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.podcast-content-layout', start: 'top 80%', once: true },
-      })
-
-      // 8. Influencer Shoot: Featured reel from LEFT, Instagram reels track from RIGHT
-      gsap.from('.influencer-native-reel-card', {
-        autoAlpha: 0,
-        x: -xOffset,
-        y: yOffset,
-        duration: 1.05,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.influencer-slider-wrapper', start: 'top 86%', once: true },
-      })
-      gsap.from('.influencer-reel-card:not(.influencer-native-reel-card)', {
-        autoAlpha: 0,
-        x: xOffset,
-        y: yOffset,
-        duration: 1.05,
-        stagger: 0.08,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.influencer-slider-wrapper', start: 'top 86%', once: true },
-      })
-
-      // 9. Services: Filter Bar from LEFT, Marquee/Grid from RIGHT
-      gsap.from('.services-filter-bar', {
-        autoAlpha: 0,
-        x: -xOffset,
-        y: yOffset,
-        duration: 1.0,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.services-filter-bar', start: 'top 88%', once: true },
-      })
-      gsap.from('.services-marquee-wrapper, .services-grid', {
-        autoAlpha: 0,
-        x: xOffset,
-        y: yOffset,
-        duration: 1.05,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: '.services-controls-bar', start: 'top 86%', once: true },
-      })
-
-      // 10. Luxury Section Dividers: Expand outward from center
+      // 2. Luxury Section Dividers: Expand outward from center
       gsap.from('.luxury-section-divider', {
         scaleX: 0,
         transformOrigin: 'center center',
-        duration: 0.95,
+        duration: 0.85,
         ease: 'power2.out',
-        stagger: 0.15,
-        scrollTrigger: { trigger: '.luxury-section-divider', start: 'top 90%', once: true },
+        stagger: 0.12,
+        scrollTrigger: { trigger: '.luxury-section-divider', start: 'top 95%', once: true },
       })
+
+      return () => {
+        window.removeEventListener('load', handleMediaRefresh)
+      }
     }, rootRef)
 
     return () => {

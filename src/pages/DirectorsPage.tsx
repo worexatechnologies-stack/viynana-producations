@@ -21,16 +21,16 @@ import {
 
 // Monochromatic luxury palette for all directors
 const monochromeTheme = {
-  color: "#ffffff",
-  glow: "rgba(255, 255, 255, 0.15)",
-  badgeBg: "bg-white/10",
-  badgeBorder: "border-white/20",
-  badgeText: "text-white",
-  borderHover: "hover:border-white/50",
-  glowHover: "group-hover:shadow-[0_20px_50px_rgba(0,0,0,0.9),0_0_30px_rgba(255,255,255,0.1)]",
-  bgTint: "from-white/10 via-transparent to-transparent",
-  shimmer: "group-hover:via-white/70",
-  pillColor: "bg-white",
+  color: "#111827",
+  glow: "rgba(202, 138, 4, 0.15)",
+  badgeBg: "bg-white",
+  badgeBorder: "border-[#e7e6e2]",
+  badgeText: "text-[#111827]",
+  borderHover: "hover:border-[#111827]",
+  glowHover: "group-hover:shadow-xl",
+  bgTint: "from-amber-500/5 via-transparent to-transparent",
+  shimmer: "group-hover:via-[#ca8a04]",
+  pillColor: "bg-[#ca8a04]",
 };
 
 const directorThemes: Record<string, typeof monochromeTheme> = {
@@ -73,7 +73,7 @@ export default function DirectorsPage() {
   };
 
   return (
-    <main className="min-h-screen bg-brand-black text-brand-light selection:bg-white selection:text-black relative overflow-x-hidden">
+    <main className="min-h-screen bg-[#fbfaf8] text-[#20201e] selection:bg-[#111827] selection:text-white relative overflow-x-hidden">
       <SEO
         title="Director Showreel | Viyana Productions Film & Commercial Reel"
         description="Explore the director showreel at Viyana Productions to discover creative vision, cinematic storytelling, visual direction, and filmmaking across diverse projects."
@@ -105,16 +105,8 @@ export default function DirectorsPage() {
         category={videoModal.director?.specialization || "DIRECTOR REEL"}
       />
 
-      {/* 1. HERO SECTION WITH COLORFUL AURORA MESH */}
-      <section className="pt-16 sm:pt-28 pb-10 sm:pb-16 px-4 sm:px-10 lg:px-16 border-b border-white/10 relative overflow-hidden">
-        {/* Colorful Atmospheric Aurora Mesh Lighting (GPU-optimized radial gradients) */}
-        <div className="absolute top-0 left-0 right-0 h-[650px] pointer-events-none overflow-hidden opacity-60">
-          <div className="absolute -top-24 left-[10%] w-[500px] h-[500px] rounded-full bg-[radial-gradient(circle,rgba(6,182,212,0.18)_0%,transparent_70%)]" />
-          <div className="absolute top-0 right-[15%] w-[450px] h-[450px] rounded-full bg-[radial-gradient(circle,rgba(168,85,247,0.18)_0%,transparent_70%)]" />
-          <div className="absolute top-44 left-[40%] w-[500px] h-[350px] rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.14)_0%,transparent_70%)]" />
-          <div className="absolute top-80 right-[5%] w-[400px] h-[400px] rounded-full bg-[radial-gradient(circle,rgba(244,63,94,0.14)_0%,transparent_70%)]" />
-        </div>
-
+      {/* 1. HERO SECTION */}
+      <section className="pt-20 sm:pt-24 pb-6 sm:pb-8 px-4 sm:px-6 lg:px-12 bg-[#fbfaf8] border-b border-[#e7e6e2] relative overflow-hidden">
         <div className="container mx-auto max-w-7xl relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -122,49 +114,46 @@ export default function DirectorsPage() {
             transition={{ duration: 0.6 }}
           >
             {/* Status Pill */}
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] sm:text-xs font-mono uppercase tracking-[0.18em] sm:tracking-[0.25em] text-white/70 mb-5 sm:mb-6">
-              <span className="w-2.5 h-2.5 rounded-full bg-white animate-pulse shadow-[0_0_12px_rgba(255,255,255,0.8)]" />
-              <span className="font-semibold text-white/90">DIRECTING ROSTER // VIYANA PRODUCTIONS</span>
-              <span className="text-white/20 hidden sm:inline">•</span>
-              <span className="text-white/60 font-mono">BANGALORE &amp; GLOBAL</span>
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] sm:text-xs font-mono uppercase tracking-[0.18em] sm:tracking-[0.25em] text-[#55534e] mb-3 sm:mb-4">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#ca8a04]" />
+              <span className="font-semibold text-[#111827]">DIRECTING ROSTER // VIYANA PRODUCTIONS</span>
+              <span className="text-[#9ca3af] hidden sm:inline">•</span>
+              <span className="text-[#55534e] font-mono">BANGALORE &amp; GLOBAL</span>
             </div>
 
             {/* Monumental Headline */}
-            <h1 className="text-[clamp(2.25rem,9vw,3.5rem)] sm:text-6xl md:text-7xl lg:text-8xl font-display font-extrabold tracking-tight uppercase leading-[0.98] sm:leading-[0.92] text-white mb-6 sm:mb-8">
-              STORIES SHAPED <br />
-              <span className="text-white">
-                BY <br className="sm:hidden" />DISTINCTIVE VISION.
-              </span>
+            <h1 className="page-title sm:whitespace-nowrap !text-[clamp(1.65rem,4.1vw,3.75rem)] mb-3 sm:mb-4">
+              Stories Shaped <em>by Distinctive Vision.</em>
             </h1>
 
             {/* Subtitle & Stats */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-end pt-1 sm:pt-2">
-              <div className="lg:col-span-8 space-y-4 sm:space-y-6">
-                <p className="text-base sm:text-xl text-brand-grey font-light leading-relaxed max-w-2xl">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-end pt-1">
+              <div className="lg:col-span-8 space-y-3">
+                <p className="text-sm sm:text-lg text-[#4b5563] font-normal leading-relaxed max-w-2xl">
                   A curated roster of directors bringing unique creative perspectives, visual language, and storytelling techniques to every production.
                 </p>
                 <a
                   href="#director-roster"
-                  className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-white hover:text-brand-grey transition-colors font-medium"
+                  className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#111827] hover:text-[#ca8a04] transition-colors font-semibold"
                 >
                   <span>BROWSE THE ROSTER</span>
                   <span>→</span>
                 </a>
               </div>
 
-              <div className="lg:col-span-4 flex items-center justify-between sm:justify-start lg:justify-end gap-3 sm:gap-6 text-[10px] sm:text-xs font-mono uppercase tracking-wider text-white/50">
+              <div className="lg:col-span-4 flex items-center justify-between sm:justify-start lg:justify-end gap-3 sm:gap-6 text-[10px] sm:text-xs font-mono uppercase tracking-wider text-[#55534e]">
                 <div>
-                  <span className="text-2xl font-serif text-white block leading-none">{directors.length.toString().padStart(2, "0")}</span>
+                  <span className="text-2xl font-serif text-[#111827] block leading-none">{directors.length.toString().padStart(2, "0")}</span>
                   <span className="text-[10px] mt-1 block">Roster Director</span>
                 </div>
-                <div className="h-8 w-[1px] bg-white/15" />
+                <div className="h-8 w-[1px] bg-[#d6d4ce]" />
                 <div>
-                  <span className="text-2xl font-serif text-white block leading-none">01</span>
+                  <span className="text-2xl font-serif text-[#111827] block leading-none">01</span>
                   <span className="text-[10px] mt-1 block">Lead Discipline</span>
                 </div>
-                <div className="h-8 w-[1px] bg-white/15" />
+                <div className="h-8 w-[1px] bg-[#d6d4ce]" />
                 <div>
-                  <span className="text-2xl font-serif text-white block leading-none">2026</span>
+                  <span className="text-2xl font-serif text-[#111827] block leading-none">2026</span>
                   <span className="text-[10px] mt-1 block">Inquiries Open</span>
                 </div>
               </div>
@@ -175,16 +164,16 @@ export default function DirectorsPage() {
       </section>
 
       {/* 2. DIRECTORS ROSTER SECTION */}
-      <section id="director-roster" className="scroll-mt-16 py-14 sm:py-20 overflow-hidden relative">
+      <section id="director-roster" className="scroll-mt-16 py-8 sm:py-10 bg-white overflow-hidden relative">
         {viewMode === "marquee" && filteredDirectors.length > 3 ? (
           /* HORIZONTAL CONTINUOUS MOTION TRACK (Only when > 3 directors) */
           <div className="w-full relative space-y-4">
-            <div className="container mx-auto max-w-7xl px-6 sm:px-10 lg:px-16 flex items-center justify-between text-xs font-mono uppercase text-white/60">
+            <div className="container mx-auto max-w-7xl px-6 sm:px-10 lg:px-16 flex items-center justify-between text-xs font-mono uppercase text-[#55534e]">
               <span className="tracking-widest flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-white animate-pulse shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
-                <span className="font-semibold text-white/90">ROSTER SHOWCASE // AUTOMATIC CINEMA TRACK</span>
+                <span className="w-2 h-2 rounded-full bg-[#ca8a04]" />
+                <span className="font-semibold text-[#111827]">ROSTER SHOWCASE // AUTOMATIC CINEMA TRACK</span>
               </span>
-              <span className="text-[10px] text-white/40">FEATURED DIRECTORIAL SHOWCASE</span>
+              <span className="text-[10px] text-[#6b7280]">FEATURED DIRECTORIAL SHOWCASE</span>
             </div>
 
             <div
@@ -198,7 +187,7 @@ export default function DirectorsPage() {
                     <Link
                       key={`${director.id}-${idx}`}
                       to={`/directors/${director.id}`}
-                      className={`w-[220px] sm:w-[250px] md:w-[270px] shrink-0 rounded-2xl overflow-hidden border border-white/10 bg-brand-dark ${theme.borderHover} ${theme.glowHover} transition-all duration-300 flex flex-col justify-between shadow-2xl group relative cursor-pointer`}
+                      className={`w-[220px] sm:w-[250px] md:w-[270px] shrink-0 rounded-2xl overflow-hidden border border-[#e7e6e2] bg-[#fbfaf8] ${theme.borderHover} ${theme.glowHover} transition-all duration-300 flex flex-col justify-between shadow-sm group relative cursor-pointer`}
                     >
                       {/* Top Shimmer Line in Director's Color */}
                       <div className={`absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/20 to-transparent ${theme.shimmer} transition-all duration-500 z-20`} />
@@ -235,23 +224,23 @@ export default function DirectorsPage() {
 
                         {/* Director Title on Image */}
                         <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10">
-                          <span className={`text-[10px] font-mono uppercase tracking-wider ${theme.badgeText} font-semibold block mb-0.5 drop-shadow`}>
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-white/90 font-semibold block mb-0.5 drop-shadow">
                             {director.category}
                           </span>
-                          <h3 className="text-lg sm:text-xl font-serif uppercase tracking-tight text-white leading-none group-hover:text-brand-light transition-colors drop-shadow-md">
+                          <h3 className="text-lg sm:text-xl font-serif uppercase tracking-tight text-white leading-none drop-shadow-md">
                             {director.name}
                           </h3>
                         </div>
                       </div>
 
                       {/* Compact Card Body */}
-                      <div className="p-4 space-y-3 flex-1 flex flex-col justify-between relative z-10">
-                        <p className="text-[11px] font-mono text-white/80 uppercase tracking-wide line-clamp-1">
+                      <div className="p-4 space-y-3 flex-1 flex flex-col justify-between relative z-10 bg-white">
+                        <p className="text-[11px] font-mono text-[#374151] uppercase tracking-wide line-clamp-1">
                           {director.specialization}
                         </p>
 
-                        <div className="pt-2.5 border-t border-white/10">
-                          <div className="w-full py-1.5 px-2 rounded-full bg-white/10 hover:bg-white text-white hover:text-black font-mono text-[10px] uppercase tracking-wider font-semibold transition-all duration-300 inline-flex items-center justify-center gap-1 shadow-sm">
+                        <div className="pt-2.5 border-t border-[#e7e6e2]">
+                          <div className="w-full py-1.5 px-2 rounded-full bg-[#111827] hover:bg-neutral-800 text-white font-mono text-[10px] uppercase tracking-wider font-semibold transition-all duration-300 inline-flex items-center justify-center gap-1 shadow-sm">
                             <span>Profile</span>
                             <ArrowUpRight className="w-2.5 h-2.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                           </div>
@@ -266,10 +255,10 @@ export default function DirectorsPage() {
           </div>
         ) : viewMode === "grid" || viewMode === "marquee" ? (
           /* SINGLE LISTING CARD (when <= 3 directors) OR STATIC GRID (when > 3 directors) */
-          <div className="container mx-auto max-w-7xl px-6 sm:px-10 lg:px-16">
+          <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
             {filteredDirectors.length <= 3 ? (
               /* SINGLE LISTING SHOWCASE CARD */
-              <div className="max-w-5xl mx-auto space-y-12">
+              <div className="max-w-6xl mx-auto space-y-8">
                 {filteredDirectors.map((director) => {
                   const theme = directorThemes[director.id] || defaultTheme;
                   return (
@@ -278,12 +267,12 @@ export default function DirectorsPage() {
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.6 }}
-                      className="relative rounded-3xl overflow-hidden border border-white/15 bg-brand-dark p-6 sm:p-10 shadow-2xl space-y-8"
+                      className="relative rounded-3xl overflow-hidden border border-[#e7e6e2] bg-[#fbfaf8] p-5 sm:p-7 shadow-lg space-y-6"
                     >
                       {/* Top Gradient Shimmer */}
                       <div className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-white/30 to-transparent ${theme.shimmer}`} />
 
-                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
                         {/* Portrait Image Column */}
                         <div className="lg:col-span-5 relative aspect-[4/5] rounded-2xl overflow-hidden bg-black border border-white/10 group">
                           <img
@@ -318,43 +307,43 @@ export default function DirectorsPage() {
                         </div>
 
                         {/* Details Column */}
-                        <div className="lg:col-span-7 space-y-6">
+                        <div className="lg:col-span-7 space-y-4">
                           <div>
-                            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.25em] text-white/60 mb-2">
-                              <span className="w-2 h-2 rounded-full bg-white" />
+                            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.25em] text-[#55534e] mb-2">
+                              <span className="w-2 h-2 rounded-full bg-[#ca8a04]" />
                               <span>{director.category} DIRECTORIAL ROSTER</span>
                             </div>
-                            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold uppercase tracking-tight text-white leading-tight">
+                            <h2 className="section-title">
                               {director.name}
                             </h2>
-                            <p className="text-sm sm:text-base font-mono text-white/80 uppercase tracking-wide mt-2">
+                            <p className="text-sm sm:text-base font-mono text-[#ca8a04] font-semibold uppercase tracking-wide mt-2">
                               {director.specialization}
                             </p>
                           </div>
 
-                          <blockquote className="text-base sm:text-lg font-serif italic text-white/90 border-l-2 border-white/40 pl-4 py-1 leading-relaxed">
+                          <blockquote className="text-base sm:text-lg font-serif italic text-[#374151] border-l-2 border-[#ca8a04] pl-4 py-1 leading-relaxed">
                             &ldquo;{director.quote}&rdquo;
                           </blockquote>
 
-                          <p className="text-sm text-brand-grey font-light leading-relaxed">
+                          <p className="text-sm text-[#4b5563] font-normal leading-relaxed">
                             {director.bio}
                           </p>
 
-                          <div className="space-y-3 pt-2 border-t border-white/10">
-                            <span className="text-xs font-mono uppercase tracking-widest text-white/50 block">NOTABLE CLIENTS &amp; STYLES</span>
+                          <div className="space-y-3 pt-2 border-t border-[#e7e6e2]">
+                            <span className="text-xs font-mono uppercase tracking-widest text-[#55534e] block">NOTABLE CLIENTS &amp; STYLES</span>
                             <div className="flex flex-wrap gap-2">
                               {director.clients.map((client) => (
-                                <span key={client} className="text-xs font-mono px-3 py-1.5 rounded-lg bg-white/5 text-white/90 border border-white/10">
+                                <span key={client} className="text-xs font-mono px-3 py-1.5 rounded-lg bg-white text-[#374151] border border-[#e7e6e2]">
                                   {client}
                                 </span>
                               ))}
                             </div>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-4 pt-4">
+                          <div className="flex flex-wrap items-center gap-3 pt-2">
                             <Link
                               to={`/directors/${director.id}`}
-                              className="px-6 py-3.5 rounded-full bg-white text-black hover:bg-brand-light font-mono text-xs uppercase tracking-wider font-bold transition-all shadow-xl inline-flex items-center gap-2 hover:scale-105"
+                              className="px-6 py-3.5 rounded-full bg-[#111827] text-white hover:bg-neutral-800 font-mono text-xs uppercase tracking-wider font-bold transition-all shadow-lg inline-flex items-center gap-2 hover:scale-105"
                             >
                               <span>View Full Profile</span>
                               <ArrowUpRight className="w-4 h-4" />
@@ -362,7 +351,7 @@ export default function DirectorsPage() {
                             <button
                               type="button"
                               onClick={() => openVideo(director)}
-                              className="px-6 py-3.5 rounded-full border border-white/20 hover:border-white text-white font-mono text-xs uppercase tracking-wider font-semibold transition-all inline-flex items-center gap-2 hover:bg-white/10 cursor-pointer"
+                              className="px-6 py-3.5 rounded-full border border-[#d6d4ce] bg-white hover:border-[#111827] text-[#111827] font-mono text-xs uppercase tracking-wider font-semibold transition-all inline-flex items-center gap-2 cursor-pointer"
                             >
                               <Play className="w-4 h-4" />
                               <span>Watch Reel</span>
@@ -389,7 +378,7 @@ export default function DirectorsPage() {
                     >
                       <Link
                         to={`/directors/${director.id}`}
-                        className={`group rounded-3xl overflow-hidden border border-white/10 bg-brand-dark ${theme.borderHover} ${theme.glowHover} transition-all duration-500 flex flex-col justify-between shadow-2xl cursor-pointer h-full relative`}
+                        className={`group rounded-3xl overflow-hidden border border-[#e7e6e2] bg-[#fbfaf8] ${theme.borderHover} ${theme.glowHover} transition-all duration-500 flex flex-col justify-between shadow-sm cursor-pointer h-full relative`}
                       >
                         {/* Top Shimmer Line */}
                         <div className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-white/20 to-transparent ${theme.shimmer} transition-all duration-500 z-20`} />
@@ -426,31 +415,31 @@ export default function DirectorsPage() {
                           </div>
 
                           <div className="absolute bottom-5 left-5 right-5 z-10">
-                            <span className={`text-[11px] font-mono uppercase tracking-[0.2em] ${theme.badgeText} font-semibold block mb-1 drop-shadow`}>
+                            <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-white/90 font-semibold block mb-1 drop-shadow">
                               {director.category}
                             </span>
-                            <h3 className="text-3xl font-display font-bold uppercase tracking-tight text-white leading-none group-hover:text-brand-light transition-colors drop-shadow-md">
+                            <h3 className="text-3xl font-display font-bold uppercase tracking-tight text-white leading-none drop-shadow-md">
                               {director.name}
                             </h3>
                           </div>
                         </div>
 
-                        <div className="p-6 space-y-4 flex-1 flex flex-col justify-between relative z-10">
+                        <div className="p-6 space-y-4 flex-1 flex flex-col justify-between relative z-10 bg-white">
                           <div className="space-y-3">
-                            <p className="text-xs font-mono text-white/80 uppercase tracking-wide">
+                            <p className="text-xs font-mono text-[#111827] uppercase tracking-wide font-semibold">
                               {director.specialization}
                             </p>
-                            <p className="text-xs text-brand-grey font-light leading-relaxed line-clamp-2">
+                            <p className="text-xs text-[#4b5563] font-normal leading-relaxed line-clamp-2">
                               {director.bio}
                             </p>
                           </div>
 
-                          <div className="pt-3 border-t border-white/10 space-y-3">
+                          <div className="pt-3 border-t border-[#e7e6e2] space-y-3">
                             <div className="flex flex-wrap gap-1.5">
                               {director.clients.slice(0, 3).map((client) => (
                                 <span
                                   key={client}
-                                  className="text-[10px] font-mono px-2.5 py-1 rounded-md bg-white/5 text-white/75 border border-white/10"
+                                  className="text-[10px] font-mono px-2.5 py-1 rounded-md bg-[#fbfaf8] text-[#374151] border border-[#e7e6e2]"
                                 >
                                   {client}
                                 </span>
@@ -458,7 +447,7 @@ export default function DirectorsPage() {
                             </div>
 
                             <div className="pt-2">
-                              <div className="w-full py-2.5 px-3 rounded-full bg-white/10 hover:bg-white text-white hover:text-black font-mono text-[11px] uppercase tracking-wider font-semibold transition-all duration-300 inline-flex items-center justify-center gap-1.5 shadow-sm">
+                              <div className="w-full py-2.5 px-3 rounded-full bg-[#111827] hover:bg-neutral-800 text-white font-mono text-[11px] uppercase tracking-wider font-semibold transition-all duration-300 inline-flex items-center justify-center gap-1.5 shadow-sm">
                                 <span>View Director Profile</span>
                                 <ArrowUpRight className="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                               </div>
@@ -692,24 +681,21 @@ export default function DirectorsPage() {
       </AnimatePresence>
 
       {/* 5. BOTTOM CALLOUT */}
-      <section className="py-20 sm:py-28 px-6 sm:px-10 lg:px-16 border-t border-white/10 bg-brand-dark/50 text-center relative overflow-hidden">
-        {/* Subtle Ambient Backlight in black & white */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[850px] h-[400px] bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.04)_0%,transparent_70%)] pointer-events-none rounded-full" />
-
-        <div className="container mx-auto max-w-4xl space-y-6 relative z-10">
-          <span className="text-xs font-mono uppercase tracking-[0.3em] text-white/60 block">
+      <section className="py-10 sm:py-14 px-4 sm:px-6 lg:px-12 border-t border-[#e7e6e2] bg-[#f4f3f0] text-center relative overflow-hidden">
+        <div className="container mx-auto max-w-4xl space-y-4 relative z-10">
+          <span className="text-xs font-mono uppercase tracking-[0.3em] text-[#55534e] block font-semibold">
             TELL US ABOUT YOUR PROJECT.
           </span>
-          <h2 className="text-3xl sm:text-5xl md:text-6xl font-syne font-bold text-white uppercase tracking-tight">
-            Have a story in mind?
+          <h2 className="section-title">
+            Have a story <em>in mind?</em>
           </h2>
-          <p className="text-sm sm:text-base text-brand-grey font-light max-w-lg mx-auto">
+          <p className="text-sm sm:text-base text-[#4b5563] font-normal max-w-lg mx-auto">
             Tell us a little about your project, and let&apos;s explore how we can bring it to life.
           </p>
-          <div className="pt-4 flex flex-wrap justify-center gap-4">
+          <div className="pt-2 flex flex-wrap justify-center gap-4">
             <Link
               to="/contact"
-              className="px-8 py-4 rounded-full bg-white text-black font-mono text-xs uppercase tracking-widest font-bold hover:bg-brand-light transition-all shadow-xl hover:scale-105"
+              className="px-8 py-4 rounded-full bg-[#111827] text-white font-mono text-xs uppercase tracking-widest font-bold hover:bg-neutral-800 transition-all shadow-lg hover:scale-105"
             >
               START A CONVERSATION →
             </Link>
@@ -717,7 +703,7 @@ export default function DirectorsPage() {
               href="https://wa.me/919187233615?text=Hello%20Viyana%20Productions,%20I'd%20like%20to%20consult%20with%20an%20executive%20producer%20about%20your%20directing%20roster."
               target="_blank"
               rel="noopener noreferrer"
-              className="px-8 py-4 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/25 font-mono text-xs uppercase tracking-widest transition-colors inline-flex items-center gap-2"
+              className="px-8 py-4 rounded-full bg-white hover:bg-[#fbfaf8] text-[#111827] border border-[#d6d4ce] font-mono text-xs uppercase tracking-widest transition-colors inline-flex items-center gap-2"
             >
               <MessageSquare className="w-3.5 h-3.5" />
               <span>WhatsApp Producer Desk ↗</span>

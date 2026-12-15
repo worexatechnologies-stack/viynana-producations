@@ -3,23 +3,22 @@ import "lenis/dist/lenis.css";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 
-// Detect touch-primary devices — on these, native scroll is better than Lenis
-const checkIsTouch = (): boolean => {
+// Detect small mobile/tablet touchscreens — keep desktop wheel lerp enabled even on touch-capable laptops (matching portfolio)
+const checkIsTouchMobile = (): boolean => {
   if (typeof window === "undefined") return false;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
   return (
-    window.matchMedia("(pointer: coarse)").matches ||
-    "ontouchstart" in window ||
-    navigator.maxTouchPoints > 0 ||
-    window.innerWidth < 768
+    window.innerWidth <= 768 ||
+    ("ontouchstart" in window && window.innerWidth <= 1024)
   );
 };
 
 function useIsTouchDevice() {
-  const [isTouch, setIsTouch] = useState(() => checkIsTouch());
+  const [isTouch, setIsTouch] = useState(() => checkIsTouchMobile());
 
   useEffect(() => {
     const onResize = () => {
-      setIsTouch(checkIsTouch());
+      setIsTouch(checkIsTouchMobile());
     };
     window.addEventListener("resize", onResize, { passive: true });
     return () => window.removeEventListener("resize", onResize);
@@ -70,11 +69,9 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
       root
       autoRaf={true}
       options={{
-        lerp: 0.1,
-        duration: 1.2,
-        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        lerp: 0.085,
         smoothWheel: true,
-        wheelMultiplier: 0.9,
+        wheelMultiplier: 0.95,
         infinite: false,
         orientation: "vertical",
         gestureOrientation: "vertical",

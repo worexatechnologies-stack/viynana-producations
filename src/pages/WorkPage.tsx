@@ -45,7 +45,7 @@ export default function WorkPage() {
     : "https://viyana.productions/work";
 
   return (
-    <main className="work-portfolio min-h-screen bg-brand-black text-brand-light relative overflow-x-hidden selection:bg-white selection:text-black">
+    <main className="work-portfolio min-h-screen bg-[#fbfaf8] text-[#20201e] relative overflow-x-hidden selection:bg-[#111827] selection:text-white">
       <SEO
         title={metaTitle}
         description={metaDescription}
@@ -68,35 +68,28 @@ export default function WorkPage() {
 
       <Navbar />
 
-      {/* 1. HERO HEADER (CINEMATIC ARCHITECTURE MATCHING ABOUT PAGE) */}
+      {/* 1. HERO HEADER (MATCHING HOME PAGE PORTFOLIO CANVAS) */}
       <section
         ref={headerRef}
-        className="work-studio-backdrop relative pt-20 sm:pt-24 md:pt-28 pb-6 sm:pb-8 px-4 sm:px-6 lg:px-12 border-b border-white/10 overflow-hidden bg-[#050505]"
+        className="work-studio-backdrop relative pt-20 sm:pt-24 md:pt-28 pb-6 sm:pb-8 px-4 sm:px-6 lg:px-12 border-b border-[#e7e6e2] overflow-hidden bg-[#fbfaf8]"
       >
-        {/* Cinematic Ambient Flare Glows (Matching About Page) */}
-        <div className="absolute top-0 left-1/4 -translate-x-1/2 w-[700px] h-[380px] bg-[radial-gradient(circle,rgba(245,158,11,0.06)_0%,rgba(168,85,247,0.04)_45%,transparent_70%)] rounded-full blur-[140px] pointer-events-none" />
-        <div className="absolute top-1/3 right-4 w-[600px] h-[350px] bg-[radial-gradient(ellipse_at_center,rgba(59,130,246,0.05)_0%,transparent_70%)] pointer-events-none rounded-full blur-[120px]" />
-        
-        {/* Tactical Director's Optical Dot Grid (Matching About Page) */}
-        <div className="absolute inset-0 bg-[radial-gradient(#ffffff0d_1px,transparent_1px)] [background-size:28px_28px] pointer-events-none opacity-50" />
-
         <div className="container mx-auto max-w-7xl relative z-10">
           <div className="flex flex-col">
             
             {/* Top Brand & Discipline Status Strip */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
-              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/[0.04] backdrop-blur-md w-fit">
-                <span className="w-1.5 h-1.5 rounded-full animate-pulse bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
-                <span className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.25em] font-semibold text-white">
+              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-[#e7e6e2] bg-white shadow-sm w-fit">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#ca8a04]" />
+                <span className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.25em] font-semibold text-[#111827]">
                   VIYANA PRODUCTIONS
                 </span>
-                <span className="text-white/20 hidden sm:inline">•</span>
-                <span className="text-[10px] sm:text-xs font-mono uppercase tracking-widest hidden sm:inline text-white/60">
+                <span className="text-[#9ca3af] hidden sm:inline">•</span>
+                <span className="text-[10px] sm:text-xs font-mono uppercase tracking-widest hidden sm:inline text-[#55534e]">
                   STUDIO ARCHIVE
                 </span>
               </div>
 
-              <div className="hidden sm:block text-[10px] sm:text-xs font-mono tracking-widest uppercase overflow-hidden text-ellipsis whitespace-nowrap text-white/50">
+              <div className="hidden sm:block text-[10px] sm:text-xs font-mono tracking-widest uppercase overflow-hidden text-ellipsis whitespace-nowrap text-[#55534e]">
                 CREATIVE ADVERTISING × VIDEO PRODUCTION × GRAPHIC DESIGN × BRANDING × PHOTO &amp; VIDEO SHOOT
               </div>
             </div>
@@ -107,14 +100,14 @@ export default function WorkPage() {
                 <span className="eyebrow-bullet" />
                 <span>PORTFOLIO ARCHIVE</span>
               </div>
-              <h1 className="section-title text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-normal leading-tight">
+              <h1 className="page-title">
                 Selected <em>Works.</em>
               </h1>
             </div>
 
             {/* Headline Subtitle & Core Capabilities Deck */}
-            <div className="space-y-3 sm:space-y-4 pt-1 pb-5 border-b border-white/10">
-              <p className="section-note text-sm sm:text-base md:text-lg max-w-3xl leading-relaxed">
+            <div className="space-y-3 sm:space-y-4 pt-1 pb-5 border-b border-[#e7e6e2]">
+              <p className="section-note text-sm sm:text-base md:text-lg max-w-3xl leading-relaxed text-[#4b5563]">
                 We create cinematic campaigns, commercial films, and distinctive visual experiences that help ambitious brands get noticed and remembered.
               </p>
 
@@ -125,9 +118,9 @@ export default function WorkPage() {
                   return (
                     <span
                       key={cap.name}
-                      className="inline-flex items-center gap-2 px-3 sm:gap-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full border border-white/10 hover:border-white/30 bg-white/[0.035] hover:bg-white/[0.08] text-white text-[10px] sm:text-xs font-mono uppercase tracking-wider transition-all duration-300 shadow-sm hover:scale-[1.02]"
+                      className="inline-flex items-center gap-2 px-3 sm:gap-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full border border-[#e7e6e2] hover:border-[#111827] bg-white text-[#111827] text-[10px] sm:text-xs font-mono uppercase tracking-wider transition-all duration-300 shadow-sm hover:scale-[1.02]"
                     >
-                      <Icon className="w-3.5 h-3.5 text-white/80" />
+                      <Icon className="w-3.5 h-3.5 text-[#55534e]" />
                       <span>{cap.name}</span>
                     </span>
                   );
@@ -136,43 +129,32 @@ export default function WorkPage() {
             </div>
 
             {/* Creative Philosophy & About Viyana Architectural Card */}
-            <div className="mt-4 sm:mt-6 p-4 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl border border-white/15 bg-gradient-to-br from-white/[0.045] via-white/[0.02] to-transparent backdrop-blur-xl relative overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
-              {/* Corner Viewfinder Brackets */}
-              <div className="absolute top-3 left-3 w-3 h-3 border-t-2 border-l-2 border-white/30 pointer-events-none" />
-              <div className="absolute top-3 right-3 w-3 h-3 border-t-2 border-r-2 border-white/30 pointer-events-none" />
-              <div className="absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 border-white/30 pointer-events-none" />
-              <div className="absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 border-white/30 pointer-events-none" />
-
-              <div className="absolute top-0 right-0 w-80 h-80 rounded-full blur-3xl pointer-events-none bg-white/[0.02]" />
-
+            <div className="mt-4 sm:mt-6 p-4 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl border border-[#e7e6e2] bg-white relative overflow-hidden shadow-sm">
               {/* Philosophy Header Badge */}
-              <div className="inline-flex items-center gap-2 px-2.5 sm:gap-2.5 sm:px-3 py-1.5 rounded-full border border-white/10 bg-white/5 text-white/80 text-[9px] sm:text-xs font-mono uppercase tracking-[0.16em] sm:tracking-[0.25em] mb-4 sm:mb-6 w-fit">
-                <span className="w-2 h-2 rounded-full animate-pulse bg-white" />
+              <div className="inline-flex items-center gap-2 px-2.5 sm:gap-2.5 sm:px-3 py-1.5 rounded-full border border-[#e7e6e2] bg-[#fbfaf8] text-[#111827] text-[9px] sm:text-xs font-mono uppercase tracking-[0.16em] sm:tracking-[0.25em] mb-4 sm:mb-6 w-fit">
+                <span className="w-2 h-2 rounded-full bg-[#ca8a04]" />
                 <span>OUR CREATIVE PHILOSOPHY</span>
               </div>
 
-              {/* 3 Pillars in Elevated Glass Panels */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 pb-5 sm:pb-6 mb-5 sm:mb-6 border-b border-white/10">
-                <div className="p-5 sm:p-6 rounded-2xl border border-white/10 hover:border-white/25 bg-white/[0.025] hover:bg-white/[0.05] transition-all duration-300 relative overflow-hidden group">
-                  <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 group-hover:via-white/50 transition-all duration-500" />
-                  <span className="text-[11px] mb-2 font-mono uppercase tracking-widest block text-white/40">[ 01 ]</span>
-                  <h3 className="text-xl sm:text-2xl lg:text-3xl font-syne font-bold uppercase tracking-tight text-white group-hover:text-brand-light transition-colors">
+              {/* 3 Pillars */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 pb-5 sm:pb-6 mb-5 sm:mb-6 border-b border-[#e7e6e2]">
+                <div className="p-5 sm:p-6 rounded-2xl border border-[#e7e6e2] hover:border-[#111827] bg-[#fbfaf8] transition-all duration-300 relative overflow-hidden group">
+                  <span className="text-[11px] mb-2 font-mono uppercase tracking-widest block text-[#55534e]">[ 01 ]</span>
+                  <h3 className="text-xl md:text-xl lg:text-2xl xl:text-3xl font-syne font-bold uppercase tracking-tight text-[#111827]">
                     IDEAS FIRST.
                   </h3>
                 </div>
 
-                <div className="p-5 sm:p-6 rounded-2xl border border-white/10 hover:border-white/25 bg-white/[0.025] hover:bg-white/[0.05] transition-all duration-300 relative overflow-hidden group">
-                  <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 group-hover:via-white/50 transition-all duration-500" />
-                  <span className="text-[11px] mb-2 font-mono uppercase tracking-widest block text-white/40">[ 02 ]</span>
-                  <h3 className="text-xl sm:text-2xl lg:text-3xl font-syne font-bold uppercase tracking-tight text-white group-hover:text-brand-light transition-colors">
+                <div className="p-5 sm:p-6 rounded-2xl border border-[#e7e6e2] hover:border-[#111827] bg-[#fbfaf8] transition-all duration-300 relative overflow-hidden group">
+                  <span className="text-[11px] mb-2 font-mono uppercase tracking-widest block text-[#55534e]">[ 02 ]</span>
+                  <h3 className="text-xl md:text-xl lg:text-2xl xl:text-3xl font-syne font-bold uppercase tracking-tight text-[#111827]">
                     VISUALS WITH PURPOSE.
                   </h3>
                 </div>
 
-                <div className="p-5 sm:p-6 rounded-2xl border border-white/10 hover:border-white/25 bg-white/[0.025] hover:bg-white/[0.05] transition-all duration-300 relative overflow-hidden group">
-                  <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 group-hover:via-white/50 transition-all duration-500" />
-                  <span className="text-[11px] mb-2 font-mono uppercase tracking-widest block text-white/40">[ 03 ]</span>
-                  <h3 className="text-xl sm:text-2xl lg:text-3xl font-syne font-bold uppercase tracking-tight text-white group-hover:text-brand-light transition-colors">
+                <div className="p-5 sm:p-6 rounded-2xl border border-[#e7e6e2] hover:border-[#111827] bg-[#fbfaf8] transition-all duration-300 relative overflow-hidden group">
+                  <span className="text-[11px] mb-2 font-mono uppercase tracking-widest block text-[#55534e]">[ 03 ]</span>
+                  <h3 className="text-xl md:text-xl lg:text-2xl xl:text-3xl font-syne font-bold uppercase tracking-tight text-[#111827]">
                     STORIES THAT STAY.
                   </h3>
                 </div>
@@ -181,23 +163,23 @@ export default function WorkPage() {
               {/* About Viyana Sub-Block */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-start">
                 <div className="lg:col-span-5 space-y-3">
-                  <span className="text-xs font-mono uppercase tracking-[0.25em] block text-white/50">
+                  <span className="text-xs font-mono uppercase tracking-[0.25em] block text-[#55534e]">
                     ABOUT VIYANA
                   </span>
-                  <h4 className="text-2xl sm:text-3xl md:text-4xl font-display font-bold tracking-tight uppercase leading-tight text-white">
+                  <h4 className="text-2xl sm:text-3xl md:text-4xl font-display font-bold tracking-tight uppercase leading-tight text-[#111827]">
                     We Turn Ideas Into <br />
-                    <span className="font-bold text-white/90">Visual Experiences.</span>
+                    <span className="font-bold text-[#111827]">Visual Experiences.</span>
                   </h4>
                 </div>
 
-                <div className="lg:col-span-7 space-y-4 text-xs sm:text-sm md:text-base pt-6 lg:pl-10 font-light leading-relaxed border-t lg:border-t-0 lg:border-l lg:pt-0 text-brand-grey border-white/10">
+                <div className="lg:col-span-7 space-y-4 text-xs sm:text-sm md:text-base pt-6 lg:pl-10 font-normal leading-relaxed border-t lg:border-t-0 lg:border-l lg:pt-0 text-[#4b5563] border-[#e7e6e2]">
                   <p>
                     Viyana Productions is a creative production and advertising agency focused on helping ambitious brands communicate through powerful visuals.
                   </p>
                   <p>
                     We combine creative thinking, advertising strategy, storytelling, video production, and graphic design to create content that doesn&apos;t just look good it has a purpose.
                   </p>
-                  <p className="text-white/80">
+                  <p className="text-[#111827] font-medium">
                     Whether you&apos;re launching a new product, promoting a service, building a brand, or running an advertising campaign, we help transform your vision into content that people notice.
                   </p>
                 </div>
@@ -205,17 +187,17 @@ export default function WorkPage() {
             </div>
 
             {/* Total 13 Services Stats Strip */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 sm:pt-6 text-xs uppercase font-mono tracking-widest text-brand-grey">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 sm:pt-6 text-xs uppercase font-mono tracking-widest text-[#55534e]">
               <div className="flex items-center gap-3">
-                <span className="w-8 h-px bg-white/30" />
-                <span className="font-medium text-white">13 SPECIALIZED SERVICES &amp; DISCIPLINES</span>
+                <span className="w-8 h-px bg-[#d6d4ce]" />
+                <span className="font-medium text-[#111827]">13 SPECIALIZED SERVICES &amp; DISCIPLINES</span>
               </div>
-              <div className="flex items-center gap-3 sm:gap-6">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-6">
                 <span>
-                  TOTAL // <strong className="font-normal text-white">{String(projects.length).padStart(2, "0")} SERVICES</strong>
+                  TOTAL // <strong className="font-semibold text-[#111827]">{String(projects.length).padStart(2, "0")} SERVICES</strong>
                 </span>
-                <span className="text-white/20">•</span>
-                <span className="font-semibold text-white">CLICK ANY CARD TO VIEW FULL EXPLANATION</span>
+                <span className="text-[#9ca3af] hidden sm:inline">•</span>
+                <span className="font-semibold text-[#111827]">CLICK ANY CARD TO VIEW FULL EXPLANATION</span>
               </div>
             </div>
 
@@ -223,11 +205,8 @@ export default function WorkPage() {
         </div>
       </section>
 
-      {/* 2. THE 13 SERVICES GRID & SHOWCASE (MATCHING ABOUT PAGE BACKDROP) */}
-      <section className="work-studio-backdrop py-8 sm:py-14 px-4 sm:px-6 lg:px-12 relative bg-brand-black border-b border-white/10 overflow-hidden">
-        {/* Subtle Ambient Radial Glow (Matching About Page) */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] sm:w-[900px] h-[400px] bg-white/[0.015] blur-[150px] pointer-events-none rounded-full" />
-
+      {/* 2. THE 13 SERVICES GRID & SHOWCASE */}
+      <section className="work-studio-backdrop py-8 sm:py-14 px-4 sm:px-6 lg:px-12 relative bg-white border-b border-[#e7e6e2] overflow-hidden">
         <div className="container mx-auto max-w-7xl relative z-10">
           {/* Section Header */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-10">
@@ -236,16 +215,16 @@ export default function WorkPage() {
                 <span className="eyebrow-bullet" />
                 <span>OUR 13 SERVICES</span>
               </div>
-              <h2 className="section-title text-2xl sm:text-4xl lg:text-5xl">
+              <h2 className="section-title">
                 The 13 <em>Services.</em>
               </h2>
-              <p className="section-note text-xs sm:text-sm mt-3 max-w-2xl leading-relaxed">
+              <p className="section-note text-xs sm:text-sm mt-3 max-w-2xl leading-relaxed text-[#4b5563]">
                 Click any of our 13 services to inspect the full explanation, deliverables, specifications, and complete case study.
               </p>
             </div>
 
-            <div className="flex items-center gap-3 font-mono text-xs shrink-0 text-white/60">
-              <span className="px-4 py-2 rounded-full border border-white/10 bg-white/5 text-white font-semibold">
+            <div className="flex items-center gap-3 font-mono text-xs shrink-0 text-[#55534e]">
+              <span className="px-4 py-2 rounded-full border border-[#e7e6e2] bg-white text-[#111827] font-semibold shadow-sm">
                 13 DISCIPLINES
               </span>
             </div>
@@ -261,13 +240,13 @@ export default function WorkPage() {
                   key={service.slug}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
+                  viewport={{ once: true, amount: "some" }}
                   transition={{ delay: (index % 4) * 0.05, duration: 0.4, ease: "easeOut" }}
                   className="h-full"
                 >
                   <Link
                     to={`/work/${service.slug}`}
-                    className="group relative h-full rounded-2xl sm:rounded-3xl border border-white/10 hover:border-white/40 shadow-lg hover:shadow-[0_20px_50px_rgba(0,0,0,0.8),0_0_30px_rgba(255,255,255,0.08)] bg-white/[0.02] hover:bg-white/[0.05] transition-all duration-300 hover:-translate-y-1.5 cursor-pointer overflow-hidden flex flex-col justify-between block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+                    className="group relative h-full rounded-2xl sm:rounded-3xl border border-[#e7e6e2] hover:border-[#111827] shadow-sm hover:shadow-xl bg-white transition-all duration-300 hover:-translate-y-1.5 cursor-pointer overflow-hidden flex flex-col justify-between block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
                     aria-label={`View full explanation and case study for ${service.title}`}
                   >
                     {/* Top Thumbnail Image */}
@@ -311,15 +290,15 @@ export default function WorkPage() {
                     <div className="p-4 sm:p-5 flex flex-col justify-between flex-1 gap-4">
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-1.5">
-                          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-white/50">
+                          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#55534e]">
                             {service.category}
                           </span>
-                          <ArrowUpRight className="w-3.5 h-3.5 text-white/30 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />
+                          <ArrowUpRight className="w-3.5 h-3.5 text-[#9ca3af] group-hover:text-[#111827] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />
                         </div>
-                        <h3 className="text-lg sm:text-xl font-display font-bold uppercase text-white group-hover:text-brand-light transition-colors tracking-tight line-clamp-1">
+                        <h3 className="text-lg sm:text-xl font-display font-bold uppercase text-[#111827] tracking-tight line-clamp-1">
                           {service.title}
                         </h3>
-                        <p className="text-xs text-brand-grey font-light line-clamp-2 mt-1.5 leading-relaxed">
+                        <p className="text-xs text-[#4b5563] font-normal line-clamp-2 mt-1.5 leading-relaxed">
                           {service.description}
                         </p>
                       </div>
@@ -330,13 +309,13 @@ export default function WorkPage() {
                           {service.scope.slice(0, 3).map((item, i) => (
                             <span
                               key={i}
-                              className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 text-white/80 border border-white/10 truncate max-w-full"
+                              className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#fbfaf8] text-[#374151] border border-[#e7e6e2] truncate max-w-full"
                             >
                               {item}
                             </span>
                           ))}
                           {service.scope.length > 3 && (
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 text-white/40">
+                            <span className="text-[10px] font-mono px-1.5 py-0.5 text-[#6b7280]">
                               +{service.scope.length - 3} more
                             </span>
                           )}
@@ -351,27 +330,22 @@ export default function WorkPage() {
         </div>
       </section>
 
-      {/* 3. ABOUT VIYANA - IDEAS INTO VISUAL STORIES (MATCHING DIRECTORS PAGE) */}
-      <section className="work-studio-backdrop py-16 sm:py-24 px-4 sm:px-6 lg:px-12 border-t border-white/10 bg-[#050505] relative overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.03)_0%,transparent_70%)] pointer-events-none rounded-full" />
+      {/* 3. ABOUT VIYANA - IDEAS INTO VISUAL STORIES */}
+      <section className="work-studio-backdrop py-8 sm:py-12 px-4 sm:px-6 lg:px-12 border-t border-[#e7e6e2] bg-[#f4f3f0] relative overflow-hidden">
         <div className="container mx-auto max-w-6xl relative z-10">
-          {/* Floating Dark Luxury Card */}
-          <div className="p-8 sm:p-14 rounded-3xl bg-brand-dark text-brand-light border border-white/15 shadow-[0_25px_60px_rgba(0,0,0,0.85)] grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-center relative overflow-hidden selection:bg-white selection:text-black">
-            {/* Subtle tactile dot pattern inside card */}
-            <div className="absolute inset-0 bg-[radial-gradient(#ffffff0d_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
-
+          {/* Floating Portfolio Card */}
+          <div className="p-5 sm:p-10 lg:p-14 rounded-3xl bg-white text-[#20201e] border border-[#e7e6e2] shadow-lg grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-center relative overflow-hidden selection:bg-[#111827] selection:text-white">
             <div className="lg:col-span-5 space-y-4 relative z-10">
-              <span className="text-xs font-mono uppercase tracking-[0.25em] text-white/60 block font-semibold">
+              <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#55534e] block font-semibold">
                 ABOUT VIYANA
               </span>
-              <h2 className="text-3xl sm:text-5xl font-display font-extrabold uppercase tracking-tight text-white leading-tight">
-                IDEAS INTO <br />
-                <span className="font-extrabold text-white">VISUAL STORIES.</span>
+              <h2 className="section-title">
+                Ideas Into <em>Visual Stories.</em>
               </h2>
               <div className="pt-2">
                 <Link
                   to="/about"
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-white text-black font-mono text-xs uppercase tracking-wider font-bold hover:bg-neutral-200 active:scale-95 transition-all shadow-xl hover:scale-[1.02]"
+                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#111827] text-white font-mono text-xs uppercase tracking-wider font-bold hover:bg-neutral-800 active:scale-95 transition-all shadow-lg hover:scale-[1.02]"
                 >
                   <span>MORE ABOUT VIYANA</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -379,11 +353,11 @@ export default function WorkPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-7 space-y-4 text-xs sm:text-sm md:text-base text-brand-grey font-light leading-relaxed border-t lg:border-t-0 lg:border-l border-white/10 pt-6 lg:pt-0 lg:pl-10 relative z-10">
+            <div className="lg:col-span-7 space-y-4 text-xs sm:text-sm md:text-base text-[#4b5563] font-normal leading-relaxed border-t lg:border-t-0 lg:border-l border-[#e7e6e2] pt-6 lg:pt-0 lg:pl-10 relative z-10">
               <p>
                 From commercial advertising and cinema shoots to mobile-first vertical series and full-scale film productions, Viyana Productions operates at the intersection of creative strategy, technical craft, and modern cultural relevance.
               </p>
-              <p className="text-white/90 font-medium">
+              <p className="text-[#111827] font-medium">
                 Every project is directed and finished to international master standards — combining large format sensors, precision cinema lighting, and industry-grade DaVinci Resolve ACES color pipelines.
               </p>
             </div>

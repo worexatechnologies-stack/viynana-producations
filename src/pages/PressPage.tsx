@@ -8,7 +8,7 @@ import { press } from "@/data/press";
 
 export default function PressPage() {
   return (
-    <main className="min-h-screen bg-brand-black text-brand-light relative overflow-x-hidden">
+    <main className="min-h-screen bg-[#fbfaf8] text-[#20201e] relative overflow-x-hidden">
       <SEO
         title="Press & Media Features | Viyana Productions"
         description="Discover press coverage, news, awards, and media features about Viyana Productions and our innovative cinematic campaigns."
@@ -39,12 +39,12 @@ export default function PressPage() {
             transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
             className="mb-16 sm:mb-24 text-center md:text-left"
           >
-            <h1 className="text-4xl sm:text-5xl md:text-[7vw] font-serif tracking-tighter leading-[0.85] mb-6">
-              PRESS &<br />RECOGNITION
+            <h1 className="page-title mb-6">
+              Press &amp; <em>Recognition.</em>
             </h1>
           </motion.div>
 
-          <div className="flex flex-col border-t border-brand-grey/20">
+          <div className="flex flex-col border-t border-[#e7e6e2]">
             {press.map((item, idx) => (
               <motion.a
                 href={item.link}
@@ -53,18 +53,18 @@ export default function PressPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: idx * 0.05 }}
-                className="group flex flex-col md:flex-row md:items-center justify-between py-8 sm:py-12 border-b border-brand-grey/20 cursor-pointer"
+                className="group flex flex-col md:flex-row md:items-center justify-between py-8 sm:py-12 border-b border-[#e7e6e2] cursor-pointer"
                 data-cursor="open"
               >
                 <div className="md:w-1/5 mb-3 sm:mb-4 md:mb-0">
-                  <span className="text-[10px] tracking-widest uppercase text-brand-grey">{item.date}</span>
+                  <span className="text-[10px] tracking-widest uppercase text-[#55534e]">{item.date}</span>
                 </div>
                 <div className="md:w-3/5 mb-3 sm:mb-4 md:mb-0 pr-0 sm:pr-8">
-                  <h3 className="text-xl sm:text-2xl md:text-4xl font-serif tracking-tight group-hover:text-brand-grey transition-colors mb-2 leading-tight text-balance">{item.headline}</h3>
-                  <p className="text-xs tracking-widest uppercase text-brand-grey mt-3 sm:mt-4 md:mt-0">{item.project}</p>
+                  <h3 className="text-xl sm:text-2xl md:text-4xl font-serif tracking-tight text-[#111827] group-hover:text-[#55534e] transition-colors mb-2 leading-tight text-balance">{item.headline}</h3>
+                  <p className="text-xs tracking-widest uppercase text-[#55534e] mt-3 sm:mt-4 md:mt-0">{item.project}</p>
                 </div>
                 <div className="md:w-1/5 flex md:justify-end">
-                  <span className="text-xs uppercase tracking-widest text-brand-light font-medium group-hover:text-brand-grey transition-colors">{item.publication}</span>
+                  <span className="text-xs uppercase tracking-widest text-[#111827] font-medium group-hover:text-[#55534e] transition-colors">{item.publication}</span>
                 </div>
               </motion.a>
             ))}

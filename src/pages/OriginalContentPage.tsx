@@ -14,7 +14,7 @@ const originals = [
 
 export default function OriginalContentPage() {
   return (
-    <main className="min-h-screen bg-brand-black text-brand-light relative overflow-x-hidden">
+    <main className="min-h-screen bg-[#fbfaf8] text-[#20201e] relative overflow-x-hidden">
       <SEO
         title="Original Content & Independent Films | Viyana Productions"
         description="Discover original content, feature films, documentaries, and episodic storytelling produced in-house by Viyana Productions."
@@ -44,10 +44,10 @@ export default function OriginalContentPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
           >
-            <h1 className="text-3xl sm:text-5xl md:text-6xl font-serif tracking-tighter mb-4 sm:mb-6 leading-[0.85]">
-              ORIGINAL<br />CONTENT
+            <h1 className="page-title mb-4 sm:mb-6">
+              Original <em>Content.</em>
             </h1>
-            <p className="text-brand-grey text-xs sm:text-sm tracking-widest uppercase mb-8 sm:mb-12 max-w-lg">
+            <p className="text-[#55534e] text-xs sm:text-sm tracking-widest uppercase mb-8 sm:mb-12 max-w-lg">
               Proprietary formats, short films, and feature-length narratives developed entirely in-house by Viyana Production.
             </p>
           </motion.div>
@@ -70,11 +70,11 @@ export default function OriginalContentPage() {
                   decoding="async"
                   className="object-cover w-full h-full absolute inset-0 transition-transform duration-1000 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-brand-black/80 via-brand-black/20 to-transparent"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
 
                 <div className="absolute bottom-8 sm:bottom-12 left-4 sm:left-6 lg:left-12">
-                  <span className="text-[10px] tracking-[0.3em] uppercase text-brand-light/70 mb-3 sm:mb-4 block">{item.type}</span>
-                  <h2 className="text-3xl sm:text-4xl md:text-7xl font-syne font-bold tracking-tight text-brand-light">{item.title}</h2>
+                  <span className="text-[10px] tracking-[0.3em] uppercase text-white/75 mb-3 sm:mb-4 block">{item.type}</span>
+                  <h2 className="section-title text-white">{item.title}</h2>
                 </div>
               </motion.div>
             ))}

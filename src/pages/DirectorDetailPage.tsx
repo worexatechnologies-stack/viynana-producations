@@ -23,13 +23,13 @@ import VideoModal from "@/components/VideoModal";
 import { directors } from "@/data/directors";
 
 const monochromeDirectorTheme = {
-  accent: "text-white",
-  glow: "rgba(255, 255, 255, 0.15)",
-  badge: "bg-white/10 border-white/20 text-white",
-  dot: "bg-white",
-  borderGlow: "border-white/25 shadow-[0_0_40px_rgba(255,255,255,0.08)]",
-  gradient: "from-white/15 via-white/5 to-transparent",
-  bgWash: "bg-white/5",
+  accent: "text-[#ca8a04]",
+  glow: "rgba(202, 138, 4, 0.25)",
+  badge: "bg-white border-[#e7e6e2] text-[#111827]",
+  dot: "bg-[#ca8a04]",
+  borderGlow: "border-[#e7e6e2] shadow-lg",
+  gradient: "from-amber-500/10 via-amber-500/5 to-transparent",
+  bgWash: "bg-[#fbfaf8]",
 };
 
 const directorThemes: Record<string, typeof monochromeDirectorTheme> = {
@@ -72,7 +72,7 @@ export default function DirectorProfilePage() {
   };
 
   return (
-    <main className="bg-brand-black text-brand-light min-h-screen overflow-x-hidden selection:bg-white selection:text-black">
+    <main className="bg-[#fbfaf8] text-[#20201e] min-h-screen overflow-x-hidden selection:bg-[#111827] selection:text-white">
       <SEO
         title={`${director.name} | Director Profile | Viyana Productions`}
         description={`${director.bio.slice(0, 160)}...`}
@@ -96,24 +96,24 @@ export default function DirectorProfilePage() {
       <Navbar />
 
       {/* TOP BAR / BACK NAVIGATION */}
-      <div className="pt-20 sm:pt-28 pb-3 sm:pb-4 px-4 sm:px-10 lg:px-16 border-b border-white/10 bg-brand-black/90 backdrop-blur-md sticky top-0 z-30">
+      <div className="pt-20 sm:pt-28 pb-3 sm:pb-4 px-4 sm:px-10 lg:px-16 border-b border-[#e7e6e2] bg-[#fbfaf8]/95 backdrop-blur-md sticky top-0 z-30">
         <div className="container mx-auto max-w-6xl flex items-center justify-between">
           <Link
             to="/directors"
-            className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-white/70 hover:text-white transition-colors group cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#55534e] hover:text-[#111827] transition-colors group cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
             <span>Back to Directors</span>
           </Link>
 
-          <span className="text-xs font-mono uppercase tracking-wider px-3 py-1 rounded-full bg-white/5 border border-white/15 text-white/80">
+          <span className="text-xs font-mono uppercase tracking-wider px-3 py-1 rounded-full bg-white border border-[#e7e6e2] text-[#374151] shadow-sm">
             {director.category} {"// ROSTER"}
           </span>
         </div>
       </div>
 
       {/* 1. MAIN SECTION: DIRECTOR IMAGE & ABOUT */}
-      <section className="py-12 sm:py-16 md:py-20 px-6 sm:px-10 lg:px-16 relative overflow-hidden">
+      <section className="py-12 sm:py-16 md:py-20 px-6 sm:px-10 lg:px-16 bg-[#fbfaf8] relative overflow-hidden">
         {/* Ambient Director Color Aurora (GPU accelerated) */}
         <div
           className="absolute -top-32 -left-20 w-[550px] h-[550px] rounded-full pointer-events-none opacity-40"
@@ -172,21 +172,21 @@ export default function DirectorProfilePage() {
               className="lg:col-span-7 space-y-6"
             >
               <div className="space-y-2">
-                <span className={`text-xs font-mono uppercase tracking-[0.25em] ${theme.accent} block`}>
+                <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#55534e] block">
                   {director.specialization}
                 </span>
-                <h1 className="text-4xl sm:text-6xl lg:text-7xl font-syne font-bold uppercase tracking-tight text-white leading-[0.95]">
+                <h1 className="page-title">
                   {director.name}
                 </h1>
               </div>
 
               {/* Directorial Quote */}
-              <blockquote className="text-base sm:text-xl font-serif italic text-white/90 border-l-2 pl-4 py-1 leading-relaxed" style={{ borderColor: theme.glow }}>
+              <blockquote className="text-base sm:text-xl font-serif italic text-[#374151] border-l-2 pl-4 py-1 leading-relaxed" style={{ borderColor: theme.glow }}>
                 &ldquo;{director.quote}&rdquo;
               </blockquote>
 
               {/* Bio Description */}
-              <p className="text-sm sm:text-base text-brand-grey font-light leading-relaxed">
+              <p className="text-sm sm:text-base text-[#4b5563] font-normal leading-relaxed">
                 {director.bio}
               </p>
 
@@ -195,7 +195,7 @@ export default function DirectorProfilePage() {
                 {director.styleTags.map((tag) => (
                   <span
                     key={tag}
-                    className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-mono uppercase tracking-wider text-white/80"
+                    className="px-3 py-1.5 rounded-full bg-white border border-[#e7e6e2] text-xs font-mono uppercase tracking-wider text-[#374151]"
                   >
                     #{tag}
                   </span>
@@ -207,15 +207,15 @@ export default function DirectorProfilePage() {
                 <button
                   type="button"
                   onClick={() => openShowreelModal()}
-                  className="px-7 py-3.5 rounded-full bg-white text-black font-mono text-xs uppercase tracking-widest font-semibold hover:bg-brand-light transition-all flex items-center gap-2 cursor-pointer shadow-lg active:scale-95"
+                  className="px-7 py-3.5 rounded-full bg-[#111827] text-white font-mono text-xs uppercase tracking-widest font-semibold hover:bg-neutral-800 transition-all flex items-center gap-2 cursor-pointer shadow-lg active:scale-95"
                 >
-                  <Play className="w-3.5 h-3.5 fill-black" />
+                  <Play className="w-3.5 h-3.5 fill-white" />
                   <span>Watch Reel</span>
                 </button>
 
                 <Link
                   to={`/contact?director=${encodeURIComponent(director.name)}`}
-                  className="px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white font-mono text-xs uppercase tracking-widest font-medium transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+                  className="px-7 py-3.5 rounded-full bg-white hover:bg-[#f4f3f0] border border-[#d6d4ce] text-[#111827] font-mono text-xs uppercase tracking-widest font-medium transition-all flex items-center gap-2 cursor-pointer active:scale-95"
                 >
                   <span>Inquire / Book</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -228,36 +228,36 @@ export default function DirectorProfilePage() {
       </section>
 
       {/* 2. RELATED SECTION 1: SHOWREEL & FEATURED WORK */}
-      <section className="py-16 sm:py-20 px-6 sm:px-10 lg:px-16 border-t border-white/10 bg-brand-dark/40 relative">
+      <section className="py-16 sm:py-20 px-6 sm:px-10 lg:px-16 border-t border-[#e7e6e2] bg-white relative">
         <div className="container mx-auto max-w-6xl space-y-10">
 
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3">
             <div>
-              <span className={`text-xs font-mono uppercase tracking-[0.25em] ${theme.accent} block mb-1`}>
+              <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#55534e] block mb-1">
                 SCREENING ROOM
               </span>
-              <h2 className="text-2xl sm:text-4xl font-syne font-bold uppercase tracking-tight text-white">
-                Showreel &amp; Campaigns
+              <h2 className="section-title">
+                Showreel &amp; <em>Campaigns.</em>
               </h2>
             </div>
 
             <button
               type="button"
               onClick={toggleInlineAudio}
-              className="px-3.5 py-1.5 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-white text-xs font-mono uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-colors"
+              className="px-3.5 py-1.5 rounded-full border border-[#d6d4ce] bg-[#fbfaf8] hover:bg-white text-[#111827] text-xs font-mono uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-colors"
             >
-              {isInlineMuted ? <VolumeX className="w-3.5 h-3.5 text-white/60" /> : <Volume2 className={`w-3.5 h-3.5 ${theme.accent}`} />}
+              {isInlineMuted ? <VolumeX className="w-3.5 h-3.5 text-[#55534e]" /> : <Volume2 className={`w-3.5 h-3.5 ${theme.accent}`} />}
               <span>{isInlineMuted ? "Sound Off" : "Sound On"}</span>
             </button>
           </div>
 
           {/* Embedded Video Showcase */}
-          <div className="relative aspect-video rounded-3xl overflow-hidden border border-white/15 bg-black shadow-2xl group">
+          <div className="relative aspect-video rounded-3xl overflow-hidden border border-[#e7e6e2] bg-black shadow-2xl group">
             <video
               ref={inlineVideoRef}
               src={director.reelSrc || "/showreel-video-4k-h264.mp4"}
               preload="metadata"
-              poster={director.image}
+              poster="/images/video-thumbs/thumb-showreel-4k-h264.jpg"
               autoPlay
               loop
               muted
@@ -274,7 +274,7 @@ export default function DirectorProfilePage() {
               <button
                 type="button"
                 onClick={() => openShowreelModal()}
-                className="px-4 py-1.5 rounded-full bg-white text-black font-semibold hover:bg-brand-light transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-1.5 rounded-full bg-white text-black font-semibold hover:bg-neutral-200 transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <Play className="w-3 h-3 fill-black" />
                 <span>Fullscreen</span>
@@ -288,17 +288,17 @@ export default function DirectorProfilePage() {
               <div
                 key={camp.title}
                 onClick={() => openShowreelModal(`${camp.title}   ${camp.client}`)}
-                className="p-5 rounded-2xl bg-white/[0.02] border border-white/10 hover:border-white/25 hover:bg-white/[0.04] transition-all cursor-pointer group space-y-3"
+                className="p-5 rounded-2xl bg-[#fbfaf8] border border-[#e7e6e2] hover:border-[#111827] hover:bg-white transition-all cursor-pointer group space-y-3 shadow-sm"
               >
-                <div className={`flex items-center justify-between text-xs font-mono ${theme.accent}`}>
+                <div className="flex items-center justify-between text-xs font-mono text-[#55534e]">
                   <span>{camp.year}</span>
-                  <Play className="w-3 h-3 fill-white text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <Play className="w-3 h-3 fill-[#111827] text-[#111827] opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-syne font-bold text-white uppercase tracking-tight group-hover:text-white transition-colors leading-tight">
+                  <h3 className="text-lg font-syne font-bold text-[#111827] uppercase tracking-tight leading-tight">
                     {camp.title}
                   </h3>
-                  <span className="text-xs font-mono text-white/50 block mt-1">
+                  <span className="text-xs font-mono text-[#55534e] block mt-1">
                     {camp.client}
                   </span>
                 </div>
@@ -310,69 +310,69 @@ export default function DirectorProfilePage() {
       </section>
 
       {/* 3. RELATED SECTION 2: CINEMA CRAFT & NEXT DIRECTOR */}
-      <section className="py-16 sm:py-20 px-6 sm:px-10 lg:px-16 border-t border-white/10">
+      <section className="py-16 sm:py-20 px-6 sm:px-10 lg:px-16 border-t border-[#e7e6e2] bg-[#fbfaf8]">
         <div className="container mx-auto max-w-6xl space-y-12">
 
           <div>
-            <span className={`text-xs font-mono uppercase tracking-[0.25em] ${theme.accent} block mb-1`}>
+            <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#55534e] block mb-1">
               PRODUCTION DETAILS
             </span>
-            <h2 className="text-2xl sm:text-4xl font-syne font-bold uppercase tracking-tight text-white">
-              Cinema Craft &amp; Clients
+            <h2 className="section-title">
+              Cinema Craft &amp; <em>Clients.</em>
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             {/* Card 1: Camera & Format */}
-            <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/10 space-y-3">
-              <div className={`flex items-center gap-2 text-xs font-mono ${theme.accent} uppercase tracking-wider`}>
-                <Camera className="w-4 h-4" />
+            <div className="p-6 rounded-2xl bg-white border border-[#e7e6e2] shadow-sm space-y-3">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#55534e] uppercase tracking-wider">
+                <Camera className="w-4 h-4 text-[#ca8a04]" />
                 <span>Camera &amp; Optics</span>
               </div>
-              <p className="text-sm font-mono text-white leading-relaxed">
+              <p className="text-sm font-mono text-[#111827] leading-relaxed">
                 {director.cameraPackage}
               </p>
-              <p className="text-xs font-mono text-white/50">
+              <p className="text-xs font-mono text-[#55534e]">
                 Lenses: {director.lensChoice}
               </p>
             </div>
 
             {/* Card 2: Clients & Accolades */}
-            <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/10 space-y-3">
-              <div className={`flex items-center gap-2 text-xs font-mono ${theme.accent} uppercase tracking-wider`}>
-                <Award className="w-4 h-4" />
+            <div className="p-6 rounded-2xl bg-white border border-[#e7e6e2] shadow-sm space-y-3">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#55534e] uppercase tracking-wider">
+                <Award className="w-4 h-4 text-[#ca8a04]" />
                 <span>Commercial Clients</span>
               </div>
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {director.clients.map((client) => (
                   <span
                     key={client}
-                    className="text-xs font-mono px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-white/80"
+                    className="text-xs font-mono px-2.5 py-1 rounded-md bg-[#fbfaf8] border border-[#e7e6e2] text-[#374151]"
                   >
                     {client}
                   </span>
                 ))}
               </div>
-              <p className={`text-xs font-mono ${theme.accent} pt-1`}>
+              <p className="text-xs font-mono text-[#ca8a04] pt-1 font-semibold">
                 {director.awards[0]}
               </p>
             </div>
 
             {/* Card 3: Next Director & Book */}
-            <div className="p-6 rounded-2xl bg-gradient-to-br from-white/[0.04] to-transparent border border-white/15 space-y-4 flex flex-col justify-between">
+            <div className="p-6 rounded-2xl bg-white border border-[#e7e6e2] shadow-sm space-y-4 flex flex-col justify-between">
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-white/40 block">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[#6b7280] block">
                   {directors.length > 1 ? "EXPLORE NEXT ROSTER DIRECTOR" : "EXPLORE PRODUCTION WORKS"}
                 </span>
                 {directors.length > 1 ? (
                   <>
                     <Link
                       to={`/directors/${nextDirector.id}`}
-                      className="text-xl font-syne font-bold uppercase text-white hover:text-brand-light transition-colors block mt-1"
+                      className="text-xl font-syne font-bold uppercase text-[#111827] hover:text-[#55534e] transition-colors block mt-1"
                     >
                       {nextDirector.name} →
                     </Link>
-                    <p className="text-xs font-mono text-white/50 mt-0.5">
+                    <p className="text-xs font-mono text-[#55534e] mt-0.5">
                       {nextDirector.specialization}
                     </p>
                   </>
@@ -380,11 +380,11 @@ export default function DirectorProfilePage() {
                   <>
                     <Link
                       to="/work"
-                      className="text-xl font-syne font-bold uppercase text-white hover:text-brand-light transition-colors block mt-1"
+                      className="text-xl font-syne font-bold uppercase text-[#111827] hover:text-[#55534e] transition-colors block mt-1"
                     >
                       All Selected Works →
                     </Link>
-                    <p className="text-xs font-mono text-white/50 mt-0.5">
+                    <p className="text-xs font-mono text-[#55534e] mt-0.5">
                       Commercials, Features, Virtual VFX
                     </p>
                   </>
@@ -393,7 +393,7 @@ export default function DirectorProfilePage() {
 
               <Link
                 to={`/contact?director=${encodeURIComponent(director.name)}`}
-                className="w-full py-3 rounded-full bg-white text-black font-mono text-xs uppercase tracking-widest font-semibold hover:bg-brand-light transition-all text-center flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-full bg-[#111827] text-white font-mono text-xs uppercase tracking-widest font-semibold hover:bg-neutral-800 transition-all text-center flex items-center justify-center gap-2"
               >
                 <span>Book {director.name}</span>
                 <ArrowRight className="w-3.5 h-3.5" />

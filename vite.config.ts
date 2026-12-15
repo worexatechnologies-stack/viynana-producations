@@ -12,7 +12,12 @@ function portfolioSubsitePlugin(): Plugin {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = req.url?.split("?")[0];
-        if (url === "/portfolio" || url === "/portfolio/") {
+        if (url === "/portfolio/") {
+          res.statusCode = 301;
+          res.setHeader("Location", "/portfolio");
+          return res.end();
+        }
+        if (url === "/portfolio") {
           const indexPath = path.resolve(__dirname, "public/portfolio/index.html");
           if (fs.existsSync(indexPath)) {
             res.setHeader("Content-Type", "text/html");

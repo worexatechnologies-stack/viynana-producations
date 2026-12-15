@@ -8,7 +8,7 @@ import { Mail, Phone, MapPin } from "lucide-react";
 
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-brand-black text-brand-light selection:bg-white selection:text-black relative overflow-x-hidden">
+    <main className="min-h-screen bg-[#fbfaf8] text-[#20201e] selection:bg-[#111827] selection:text-white relative overflow-x-hidden">
       <SEO
         title="Terms & Conditions | Viyana Productions"
         description="Review the Terms & Conditions of Viyana Productions governing website usage, video production contracts, and creative intellectual property."
@@ -32,35 +32,32 @@ export default function TermsPage() {
       <Navbar />
 
       <section className="pt-28 sm:pt-36 md:pt-44 pb-20 sm:pb-32 px-4 sm:px-6 lg:px-12 relative overflow-hidden">
-        {/* Subtle Ambient Glow */}
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-white/[0.02] rounded-full blur-[120px] pointer-events-none" />
-
         <div className="container mx-auto max-w-4xl relative z-10">
           
           {/* Header */}
-          <div className="border-b border-white/10 pb-8 sm:pb-12 mb-10 sm:mb-14">
-            <div className="flex items-center gap-2.5 text-xs font-mono uppercase tracking-[0.25em] text-white/50 mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+          <div className="border-b border-[#e7e6e2] pb-8 sm:pb-12 mb-10 sm:mb-14">
+            <div className="flex items-center gap-2.5 text-xs font-mono uppercase tracking-[0.25em] text-[#55534e] mb-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#ca8a04]" />
               <span>LEGAL DOCUMENTATION</span>
-              <span className="text-white/20">•</span>
+              <span className="text-[#9ca3af]">•</span>
               <span>VIYANA PRODUCTIONS</span>
             </div>
             
-            <h1 className="text-3xl sm:text-5xl md:text-6xl font-display font-extrabold uppercase tracking-tight text-white mb-6">
-              TERMS &amp; CONDITIONS
+            <h1 className="page-title mb-6">
+              Terms &amp; <em>Conditions.</em>
             </h1>
 
-            <p className="text-sm sm:text-base md:text-lg text-white/90 font-light leading-relaxed">
+            <p className="text-sm sm:text-base md:text-lg text-[#374151] font-light leading-relaxed">
               Welcome to Viyana Productions. By accessing or using this website, you agree to the following Terms &amp; Conditions. If you do not agree with these terms, please do not use the website.
             </p>
           </div>
 
           {/* Body Sections */}
-          <div className="space-y-10 sm:space-y-14 text-brand-grey text-sm md:text-base font-light leading-relaxed">
+          <div className="space-y-10 sm:space-y-14 text-[#4b5563] text-sm md:text-base font-normal leading-relaxed">
             
             {/* 1 */}
             <div className="space-y-3">
-              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-white">
+              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-[#111827]">
                 1. About Viyana Productions
               </h2>
               <p>
@@ -70,14 +67,14 @@ export default function TermsPage() {
 
             {/* 2 */}
             <div className="space-y-3">
-              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-white">
+              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-[#111827]">
                 2. Website Use
               </h2>
               <p>
                 You may use this website for lawful purposes only.
               </p>
-              <p className="font-medium text-white/80">You agree not to:</p>
-              <ul className="space-y-2 list-disc list-inside pl-1 text-white/80 font-mono text-xs sm:text-sm">
+              <p className="font-medium text-[#111827]">You agree not to:</p>
+              <ul className="space-y-2 list-disc list-inside pl-1 text-[#374151] font-mono text-xs sm:text-sm">
                 <li>Use the website for unlawful or fraudulent purposes.</li>
                 <li>Attempt to gain unauthorized access to the website or its systems.</li>
                 <li>Copy, reproduce, modify, or distribute website content without permission.</li>
@@ -89,23 +86,23 @@ export default function TermsPage() {
 
             {/* 3 */}
             <div className="space-y-3">
-              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-white">
+              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-[#111827]">
                 3. Intellectual Property
               </h2>
               <p>
                 All content appearing on this website, including but not limited to:
               </p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-2 font-mono text-xs text-white/90">
-                <span className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">• Logos &amp; brand elements</span>
-                <span className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">• Photographs</span>
-                <span className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">• Videos &amp; films</span>
-                <span className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">• Graphics</span>
-                <span className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">• Designs</span>
-                <span className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">• Text</span>
-                <span className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">• Illustrations</span>
-                <span className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">• Portfolio work</span>
-                <span className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">• Creative concepts</span>
-                <span className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10 sm:col-span-3">• Website design</span>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-2 font-mono text-xs text-[#111827]">
+                <span className="p-2.5 rounded-lg bg-white border border-[#e7e6e2] shadow-sm">• Logos &amp; brand elements</span>
+                <span className="p-2.5 rounded-lg bg-white border border-[#e7e6e2] shadow-sm">• Photographs</span>
+                <span className="p-2.5 rounded-lg bg-white border border-[#e7e6e2] shadow-sm">• Videos &amp; films</span>
+                <span className="p-2.5 rounded-lg bg-white border border-[#e7e6e2] shadow-sm">• Graphics</span>
+                <span className="p-2.5 rounded-lg bg-white border border-[#e7e6e2] shadow-sm">• Designs</span>
+                <span className="p-2.5 rounded-lg bg-white border border-[#e7e6e2] shadow-sm">• Text</span>
+                <span className="p-2.5 rounded-lg bg-white border border-[#e7e6e2] shadow-sm">• Illustrations</span>
+                <span className="p-2.5 rounded-lg bg-white border border-[#e7e6e2] shadow-sm">• Portfolio work</span>
+                <span className="p-2.5 rounded-lg bg-white border border-[#e7e6e2] shadow-sm">• Creative concepts</span>
+                <span className="p-2.5 rounded-lg bg-white border border-[#e7e6e2] shadow-sm sm:col-span-3">• Website design</span>
               </div>
               <p>
                 Owned by or licensed to Viyana Productions, unless otherwise stated. No content may be copied, reproduced, republished, distributed, modified, or commercially exploited without prior written permission.
@@ -114,7 +111,7 @@ export default function TermsPage() {
 
             {/* 4 */}
             <div className="space-y-3">
-              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-white">
+              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-[#111827]">
                 4. Portfolio &amp; Client Work
               </h2>
               <p>
@@ -124,7 +121,7 @@ export default function TermsPage() {
 
             {/* 5 */}
             <div className="space-y-3">
-              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-white">
+              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-[#111827]">
                 5. Creative Services
               </h2>
               <p>
@@ -134,7 +131,7 @@ export default function TermsPage() {
 
             {/* 6 */}
             <div className="space-y-3">
-              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-white">
+              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-[#111827]">
                 6. Project Deliverables
               </h2>
               <p>
@@ -144,7 +141,7 @@ export default function TermsPage() {
 
             {/* 7 */}
             <div className="space-y-3">
-              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-white">
+              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-[#111827]">
                 7. Third-Party Materials
               </h2>
               <p>
@@ -154,7 +151,7 @@ export default function TermsPage() {
 
             {/* 8 */}
             <div className="space-y-3">
-              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-white">
+              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-[#111827]">
                 8. Website Accuracy
               </h2>
               <p>
@@ -164,7 +161,7 @@ export default function TermsPage() {
 
             {/* 9 */}
             <div className="space-y-3">
-              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-white">
+              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-[#111827]">
                 9. External Links
               </h2>
               <p>
@@ -174,7 +171,7 @@ export default function TermsPage() {
 
             {/* 10 */}
             <div className="space-y-3">
-              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-white">
+              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-[#111827]">
                 10. Limitation of Liability
               </h2>
               <p>
@@ -184,7 +181,7 @@ export default function TermsPage() {
 
             {/* 11 */}
             <div className="space-y-3">
-              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-white">
+              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-[#111827]">
                 11. Website Availability
               </h2>
               <p>
@@ -194,7 +191,7 @@ export default function TermsPage() {
 
             {/* 12 */}
             <div className="space-y-3">
-              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-white">
+              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-[#111827]">
                 12. Changes to These Terms
               </h2>
               <p>
@@ -204,7 +201,7 @@ export default function TermsPage() {
 
             {/* 13 */}
             <div className="space-y-3">
-              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-white">
+              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-[#111827]">
                 13. Governing Law
               </h2>
               <p>
@@ -216,8 +213,8 @@ export default function TermsPage() {
             </div>
 
             {/* 14 */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-white/[0.03] border border-white/15 space-y-4">
-              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-white">
+            <div className="p-6 sm:p-8 rounded-2xl bg-white border border-[#e7e6e2] shadow-sm space-y-4">
+              <h2 className="text-lg sm:text-xl font-syne font-bold uppercase tracking-tight text-[#111827]">
                 14. Contact
               </h2>
               <p className="text-sm">
@@ -225,35 +222,35 @@ export default function TermsPage() {
               </p>
 
               <div className="space-y-3 pt-2 font-mono text-xs sm:text-sm">
-                <p className="text-white font-bold text-base font-syne">Viyana Productions</p>
+                <p className="text-[#111827] font-bold text-base font-syne">Viyana Productions</p>
                 
                 <div className="flex items-center gap-3">
-                  <Mail className="w-4 h-4 text-white/60 shrink-0" />
+                  <Mail className="w-4 h-4 text-[#55534e] shrink-0" />
                   <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
-                    <a href="mailto:creative@viyana.productions" className="text-white hover:underline">
+                    <a href="mailto:creative@viyana.productions" className="text-[#111827] hover:underline">
                       creative@viyana.productions
                     </a>
-                    <span className="hidden sm:inline text-white/30">•</span>
-                    <a href="mailto:director@viyana.productions" className="text-white hover:underline">
+                    <span className="hidden sm:inline text-[#9ca3af]">•</span>
+                    <a href="mailto:director@viyana.productions" className="text-[#111827] hover:underline">
                       director@viyana.productions
                     </a>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <Phone className="w-4 h-4 text-white/60 shrink-0" />
-                  <a href="tel:+919187233615" className="text-white hover:underline">
+                  <Phone className="w-4 h-4 text-[#55534e] shrink-0" />
+                  <a href="tel:+919187233615" className="text-[#111827] hover:underline">
                     +91 91872 33615
                   </a>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-4 h-4 text-white/60 shrink-0 mt-0.5" />
+                  <MapPin className="w-4 h-4 text-[#55534e] shrink-0 mt-0.5" />
                   <a
                     href="https://www.google.com/maps?cid=13843918391266491417&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAMYASAF&hl=en&gl=IN&source=embed"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-white/80 hover:text-white hover:underline underline-offset-4 transition-colors"
+                    className="text-[#374151] hover:text-[#111827] hover:underline underline-offset-4 transition-colors"
                     title="Open in Google Maps"
                   >
                     4th Floor, Gopalan Workspace, Kathriguppe Main Rd, 3rd Phase, Banashankari 3rd Stage, Banashankari, Bengaluru, Karnataka 560085 ↗
@@ -262,13 +259,13 @@ export default function TermsPage() {
               </div>
             </div>
 
-            <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-mono text-white/40 uppercase tracking-widest">
+            <div className="pt-8 border-t border-[#e7e6e2] flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-mono text-[#55534e] uppercase tracking-widest">
               <span>LAST REVISED: 2026</span>
               <div className="flex gap-4">
-                <Link to="/privacy-policy" className="hover:text-white transition-colors">
+                <Link to="/privacy-policy" className="hover:text-[#111827] transition-colors">
                   Privacy Policy →
                 </Link>
-                <Link to="/contact" className="hover:text-white transition-colors">
+                <Link to="/contact" className="hover:text-[#111827] transition-colors">
                   Contact Us →
                 </Link>
               </div>

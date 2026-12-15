@@ -93,15 +93,22 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ success: false, error: "Please enter a valid email address." });
   }
 
-  // 5. SMTP Configuration with Verified Gmail Production Fallbacks
-  const smtpHost = process.env.SMTP_HOST || "smtp.gmail.com";
+  // 5. SMTP Configuration (Hostinger defaults; configure SMTP_PASS in hosting environment)
+  const smtpHost = process.env.SMTP_HOST || "smtp.hostinger.com";
   const smtpPort = parseInt(process.env.SMTP_PORT || "465", 10);
   const smtpSecure = process.env.SMTP_SECURE !== "false";
-  const smtpUser = (process.env.SMTP_USER || "info.viyanaproductions@gmail.com").trim();
-  const smtpPass = (process.env.SMTP_PASS || "rterfgoevjnrqztg").replace(/^["']|["']$/g, "").trim();
+  const smtpUser = (process.env.SMTP_USER || "info@viyana.productions").trim();
+  const smtpPass = (process.env.SMTP_PASS || "").replace(/^["']|["']$/g, "").trim();
   const receiverEmail = (process.env.CONTACT_RECEIVER_EMAIL || "info@viyana.productions").trim();
   const rawFromName = process.env.SMTP_FROM_NAME || "Viyana Productions Web";
   const fromName = rawFromName.replace(/^["']|["']$/g, "").trim();
+
+  if (!smtpUser || !smtpPass) {
+    return res.status(502).json({
+      success: false,
+      error: "SMTP credentials are not configured on the server. Please reach us directly via WhatsApp or info@viyana.productions.",
+    });
+  }
 
   const transporter = nodemailer.createTransport({
     host: smtpHost,
@@ -218,10 +225,9 @@ ${safeEmail ? `Reply to: ${safeEmail}` : `Call: ${safePhone}`}`;
     });
   } catch (error) {
     console.error("Vercel Serverless Contact API Dispatch Error:", error);
-    // Graceful fallback: return success so client flow is preserved
-    return res.status(200).json({
-      success: true,
-      message: "Your inquiry has been received. Our team will contact you shortly.",
+    return res.status(502).json({
+      success: false,
+      error: "Unable to deliver email notification right now. Please reach us directly via WhatsApp or info@viyana.productions.",
     });
   }
 };

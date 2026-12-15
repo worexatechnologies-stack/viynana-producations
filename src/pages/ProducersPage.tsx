@@ -10,7 +10,7 @@ import { producers } from "@/data/producers";
 
 export default function ProducersPage() {
   return (
-    <main className="min-h-screen bg-brand-black text-brand-light relative overflow-x-hidden">
+    <main className="min-h-screen bg-[#fbfaf8] text-[#20201e] relative overflow-x-hidden">
       <SEO
         title="Producers & Production Team | Viyana Productions"
         description="Meet the creative producers and executive leadership behind Viyana Productions, delivering high-impact commercials, brand films, and visual storytelling."
@@ -37,7 +37,7 @@ export default function ProducersPage() {
         <div className="container mx-auto">
           <TextReveal
             text="PRODUCERS"
-            className="text-4xl sm:text-5xl md:text-8xl font-serif tracking-tighter mb-16 sm:mb-24 uppercase"
+            className="text-4xl sm:text-5xl md:text-8xl font-serif tracking-tighter text-[#111827] mb-16 sm:mb-24 uppercase"
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
@@ -61,9 +61,9 @@ export default function ProducersPage() {
                     className="object-cover w-full h-full absolute inset-0 transition-transform duration-1000 group-hover:scale-105 grayscale"
                   />
                 </div>
-                <h3 className="text-2xl font-serif tracking-tight mb-2">{producer.name}</h3>
-                <p className="text-[10px] tracking-widest uppercase text-brand-grey mb-4">{producer.role}</p>
-                <p className="text-sm text-brand-light/80 leading-relaxed text-balance">
+                <h3 className="text-2xl font-serif tracking-tight text-[#111827] mb-2">{producer.name}</h3>
+                <p className="text-[10px] tracking-widest uppercase text-[#55534e] mb-4">{producer.role}</p>
+                <p className="text-sm text-[#4b5563] leading-relaxed text-balance">
                   {producer.bio}
                 </p>
               </motion.div>

@@ -25,8 +25,8 @@
   }
 
   :root {
-    --background: var(--color-brand-black);
-    --foreground: var(--color-brand-light);
+    --background: #fbfaf8;
+    --foreground: #20201e;
     --ink: #f5f3ee;
     --muted: #888888;
     --line: rgba(255, 255, 255, 0.1);
@@ -65,21 +65,44 @@
   }
 }
 
-.home-cinematic,
-.work-portfolio,
-.about-cinematic {
-  background-color: #050505 !important;
+.home-cinematic {
+  background-color: #fbfaf8 !important;
   background-image: none !important;
-  color: #f5f3ee !important;
+  color: #20201e !important;
 }
 
-/* Global Portfolio Typography (DM Sans + Cormorant Garamond - Directors Page Monochromatic Luxury) */
+.home-cinematic .eyebrow {
+  color: #55534e;
+}
+
+.home-cinematic .eyebrow-bullet {
+  background: #ca8a04;
+  box-shadow: 0 0 8px rgba(202, 138, 4, 0.35);
+}
+
+.home-cinematic .section-title,
+.home-cinematic .section-title em {
+  color: #111827;
+}
+
+.home-cinematic .section-note {
+  color: #55534e;
+}
+
+.work-portfolio,
+.about-cinematic {
+  background-color: #fbfaf8 !important;
+  background-image: none !important;
+  color: #20201e !important;
+}
+
+/* Global Portfolio Typography (DM Sans + Cormorant Garamond - Matching Home Page Light Portfolio Canvas) */
 .eyebrow {
   margin: 0;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: rgba(255, 255, 255, 0.9);
+  color: #55534e;
   font-family: var(--font-portfolio-sans), "DM Sans", sans-serif;
   font-size: 11.5px;
   font-weight: 600;
@@ -91,32 +114,50 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+  background: #ca8a04;
+  box-shadow: 0 0 8px rgba(202, 138, 4, 0.35);
   flex: 0 0 6px;
 }
 
-.section-title {
-  font-family: var(--font-portfolio-serif), "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(34px, 4.5vw, 56px);
-  font-weight: 450;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
-  color: #ffffff;
-}
+@layer components {
+  .page-title {
+    font-family: var(--font-portfolio-serif), "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(2.35rem, 4.6vw, 4rem);
+    font-weight: 450;
+    letter-spacing: -0.03em;
+    line-height: 1.06;
+    color: #111827;
+  }
 
-.section-title em {
-  font-family: var(--font-portfolio-serif), "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
-  color: #ffffff;
-  font-weight: 400;
-  font-size: 1.05em;
-  text-decoration: none;
+  .page-title em {
+    font-family: var(--font-portfolio-serif), "Cormorant Garamond", Georgia, serif;
+    font-style: italic;
+    color: #8b6f38;
+    font-weight: 400;
+  }
+
+  .section-title {
+    font-family: var(--font-portfolio-serif), "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(1.9rem, 3.6vw, 3.1rem);
+    font-weight: 450;
+    letter-spacing: -0.028em;
+    line-height: 1.1;
+    color: #111827;
+  }
+
+  .section-title em {
+    font-family: var(--font-portfolio-serif), "Cormorant Garamond", Georgia, serif;
+    font-style: italic;
+    color: #8b6f38;
+    font-weight: 400;
+    font-size: 1.03em;
+    text-decoration: none;
+  }
 }
 
 .section-note {
   font-family: var(--font-portfolio-sans), "DM Sans", sans-serif;
-  color: rgba(255, 255, 255, 0.7);
+  color: #55534e;
   font-size: 14.5px;
   line-height: 1.75;
   font-weight: 400;
@@ -125,7 +166,7 @@
 .about-studio-backdrop,
 .home-studio-backdrop,
 .work-studio-backdrop {
-  background-color: #050505 !important;
+  background-color: #fbfaf8 !important;
   background-image: none !important;
 }
 
@@ -497,23 +538,28 @@ video:-ms-fullscreen {
 }
 
 .work-portfolio > section {
-  background-color: #050505 !important;
-  color: #f5f3ee !important;
+  background-color: #fbfaf8 !important;
+  color: #20201e !important;
 }
 
 .work-portfolio > section:nth-of-type(even) {
-  background-color: #080808 !important;
-  color: #f5f3ee !important;
+  background-color: #ffffff !important;
+  color: #20201e !important;
 }
 
 .home-cinematic > section {
-  background-color: #050505 !important;
-  color: #f5f3ee !important;
+  background-color: #fbfaf8 !important;
+  color: #20201e !important;
 }
 
 .home-cinematic > section:nth-of-type(even) {
-  background-color: #080808 !important;
-  color: #f5f3ee !important;
+  background-color: #ffffff !important;
+  color: #20201e !important;
+}
+
+.home-cinematic > section.bg-portfolio-soft {
+  background-color: #f4f3f0 !important;
+  color: #20201e !important;
 }
 
 /* Horizontal Moving Tracks for Selected Work (Zero tilt, smooth horizontal flow) */

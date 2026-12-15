@@ -36,19 +36,36 @@ function ReelItem({
 }: ReelItemProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [isNear, setIsNear] = useState(index === 0);
 
   const isMuted = unmutedReelId !== reel.id;
+
+  // Defer loading offscreen reel videos until scrolled nearby
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || isNear || typeof IntersectionObserver === "undefined") return;
+
+    const nearObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsNear(true);
+          nearObserver.disconnect();
+        }
+      },
+      { rootMargin: "500px 0px" }
+    );
+
+    nearObserver.observe(container);
+    return () => nearObserver.disconnect();
+  }, [isNear]);
 
   // Auto-play when reel is in viewport, pause when offscreen
   useEffect(() => {
     const video = videoRef.current;
     const container = containerRef.current;
-    if (!video || !container) return;
+    if (!video || !container || !isNear) return;
 
     video.muted = isMuted;
-
-    // Trigger initial play
-    video.play().catch(() => {});
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -65,7 +82,7 @@ function ReelItem({
 
     observer.observe(container);
     return () => observer.disconnect();
-  }, []);
+  }, [isNear]);
 
   // Keep muted attribute synced & ensure video continues playing
   useEffect(() => {
@@ -136,27 +153,24 @@ function ReelItem({
     <article
       id={reel.id}
       ref={containerRef}
-      className="scroll-mt-28 relative rounded-3xl border border-white/10 bg-gradient-to-b from-[#0e0e0e] to-[#070707] p-5 sm:p-8 lg:p-12 overflow-hidden shadow-[0_20px_80px_rgba(0,0,0,0.85)]"
+      className="scroll-mt-24 sm:scroll-mt-28 relative rounded-2xl sm:rounded-3xl border border-[#e7e6e2] bg-white p-4 sm:p-7 lg:p-10 overflow-hidden shadow-lg"
     >
-      {/* Subtle Background Glow matching cinema mood */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-emerald-500/[0.03] rounded-full blur-[140px] pointer-events-none" />
-
       {/* Reel Header Strip */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 pb-6 sm:pb-8 border-b border-white/10 mb-6 sm:mb-8">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 sm:gap-4 pb-4 sm:pb-6 border-b border-[#e7e6e2] mb-5 sm:mb-7">
         <div className="flex items-center gap-3">
-          <span className="px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs font-bold uppercase tracking-wider">
+          <span className="px-3 py-1 rounded-full bg-[#111827] text-white font-mono text-xs font-bold uppercase tracking-wider">
             REEL {reel.number} / {String(total).padStart(2, "0")}
           </span>
-          <span className="text-xs font-mono uppercase tracking-[0.2em] text-emerald-400 font-semibold">
+          <span className="text-xs font-mono uppercase tracking-[0.2em] text-emerald-700 font-semibold">
             {reel.category}
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] font-mono text-white/60">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+        <div className="flex items-center gap-2 text-[11px] font-mono text-[#55534e]">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           <span>PLAYING NOW</span>
-          <span className="text-white/30">•</span>
-          <span className="text-white/80 uppercase">{reel.duration || "4K MASTER"}</span>
+          <span className="text-[#9ca3af]">•</span>
+          <span className="text-[#111827] font-semibold uppercase">{reel.duration || "4K MASTER"}</span>
         </div>
       </div>
 
@@ -171,18 +185,14 @@ function ReelItem({
           >
             <video
               ref={videoRef}
-              src={reel.src}
+              src={isNear ? reel.src : undefined}
               poster={reel.poster}
-              autoPlay
               loop
               muted={isMuted}
               playsInline
-              preload={index === 0 ? "auto" : "metadata"}
+              preload={isNear ? "metadata" : "none"}
               className="w-full h-full object-cover fullscreen:object-contain fullscreen:bg-black transition-transform duration-700 group-hover:scale-[1.01]"
-            >
-              <source src={reel.src} type="video/mp4" />
-              {reel.fallbackSrc && <source src={reel.fallbackSrc} type="video/mp4" />}
-            </video>
+            />
 
             {/* Full View / Fullscreen Icon Button (Top-Right) */}
             <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 pointer-events-auto">
@@ -228,23 +238,23 @@ function ReelItem({
           {/* Reel Editorial Details Strip */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pt-2">
             <div className="lg:col-span-8 space-y-3">
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-extrabold uppercase tracking-tight text-white">
+              <h2 className="section-title">
                 {reel.title}
               </h2>
-              <p className="text-sm sm:text-base text-white/70 font-light leading-relaxed max-w-3xl">
+              <p className="text-sm sm:text-base text-[#4b5563] font-normal leading-relaxed max-w-3xl">
                 {reel.description}
               </p>
             </div>
 
             <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3 justify-end lg:items-end">
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 text-xs font-mono space-y-1 w-full lg:max-w-xs">
-                <span className="text-white/40 block">TECHNICAL SPECS</span>
-                <span className="text-emerald-400 font-semibold block leading-tight">{reel.specs}</span>
+              <div className="p-3.5 rounded-xl bg-[#fbfaf8] border border-[#e7e6e2] text-xs font-mono space-y-1 w-full lg:max-w-xs">
+                <span className="text-[#55534e] block">TECHNICAL SPECS</span>
+                <span className="text-emerald-700 font-semibold block leading-tight">{reel.specs}</span>
               </div>
-              <div className="flex flex-wrap items-center gap-2.5 w-full justify-end">
+              <div className="flex flex-wrap items-center gap-2.5 w-full justify-start lg:justify-end">
                 <Link
                   to="/contact"
-                  className="px-6 py-3 rounded-full bg-white text-black font-mono text-xs uppercase tracking-wider font-bold hover:bg-neutral-200 active:scale-95 transition-all text-center flex items-center justify-center gap-2 shadow-lg"
+                  className="px-6 py-3 rounded-full bg-[#111827] text-white font-mono text-xs uppercase tracking-wider font-bold hover:bg-neutral-800 active:scale-95 transition-all text-center flex items-center justify-center gap-2 shadow-lg"
                 >
                   <span>BOOK THIS PRODUCTION</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -252,9 +262,9 @@ function ReelItem({
                 <button
                   type="button"
                   onClick={handleFullScreen}
-                  className="px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 border border-white/20 hover:border-white/40 text-white font-mono text-xs uppercase tracking-wider font-medium transition-all inline-flex items-center gap-2 cursor-pointer backdrop-blur-md shadow-lg group/fsbtn"
+                  className="px-5 py-3 rounded-full bg-[#fbfaf8] hover:bg-[#f4f3f0] active:scale-95 border border-[#d6d4ce] hover:border-[#111827] text-[#111827] font-mono text-xs uppercase tracking-wider font-medium transition-all inline-flex items-center gap-2 cursor-pointer shadow-sm group/fsbtn"
                 >
-                  <Maximize2 className="w-3.5 h-3.5 text-emerald-400 transition-transform group-hover/fsbtn:scale-110" />
+                  <Maximize2 className="w-3.5 h-3.5 text-emerald-700 transition-transform group-hover/fsbtn:scale-110" />
                   <span>FULL VIEW</span>
                 </button>
               </div>
@@ -272,22 +282,18 @@ function ReelItem({
           <div className="lg:col-span-5 flex justify-center">
             <div
               onClick={() => onToggleSound(reel.id)}
-              className="group relative aspect-[9/16] w-full max-w-[340px] sm:max-w-[380px] rounded-3xl overflow-hidden bg-black border border-white/15 shadow-[0_25px_80px_rgba(0,0,0,0.95)] cursor-pointer"
+              className="group relative aspect-[9/16] w-full max-w-[280px] sm:max-w-[330px] rounded-2xl sm:rounded-3xl overflow-hidden bg-black border border-[#e7e6e2] shadow-2xl cursor-pointer"
             >
               <video
                 ref={videoRef}
-                src={reel.src}
+                src={isNear ? reel.src : undefined}
                 poster={reel.poster}
-                autoPlay
                 loop
                 muted={isMuted}
                 playsInline
-                preload={index === 0 ? "auto" : "metadata"}
+                preload={isNear ? "metadata" : "none"}
                 className="w-full h-full object-cover fullscreen:object-contain fullscreen:bg-black transition-transform duration-700 group-hover:scale-[1.02]"
-              >
-                <source src={reel.src} type="video/mp4" />
-                {reel.fallbackSrc && <source src={reel.fallbackSrc} type="video/mp4" />}
-              </video>
+              />
 
               {/* Full View / Fullscreen Icon Button (Top-Right) */}
               <div className="absolute top-4 right-4 sm:top-5 sm:right-5 z-20 pointer-events-auto">
@@ -334,24 +340,24 @@ function ReelItem({
           {/* Editorial Story Column */}
           <div className="lg:col-span-7 space-y-6">
             <div className="space-y-3">
-              <span className="text-xs font-mono uppercase tracking-[0.25em] text-emerald-400 font-semibold block">
+              <span className="text-xs font-mono uppercase tracking-[0.25em] text-emerald-700 font-semibold block">
                 {reel.subtitle}
               </span>
-              <h2 className="text-2xl sm:text-4xl md:text-5xl font-display font-extrabold uppercase tracking-tight text-white leading-tight">
+              <h2 className="section-title">
                 {reel.title}
               </h2>
-              <p className="text-sm sm:text-base text-white/75 font-light leading-relaxed">
+              <p className="text-sm sm:text-base text-[#4b5563] font-normal leading-relaxed">
                 {reel.description}
               </p>
             </div>
 
             {/* Production Specifications Block */}
-            <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
-              <div className="flex items-center gap-2 text-white/50 text-xs font-mono uppercase tracking-wider">
-                <Sliders className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="p-5 rounded-2xl bg-[#fbfaf8] border border-[#e7e6e2] space-y-3">
+              <div className="flex items-center gap-2 text-[#55534e] text-xs font-mono uppercase tracking-wider">
+                <Sliders className="w-3.5 h-3.5 text-emerald-700" />
                 <span>TECHNICAL MASTER SPECIFICATIONS</span>
               </div>
-              <p className="text-xs sm:text-sm font-mono text-emerald-300 font-semibold">
+              <p className="text-xs sm:text-sm font-mono text-emerald-700 font-semibold">
                 {reel.specs}
               </p>
             </div>
@@ -360,7 +366,7 @@ function ReelItem({
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <Link
                 to="/contact"
-                className="px-7 py-3 rounded-full bg-white text-black font-mono text-xs uppercase tracking-wider font-bold hover:bg-neutral-200 active:scale-95 transition-all shadow-xl inline-flex items-center gap-2"
+                className="px-7 py-3 rounded-full bg-[#111827] text-white font-mono text-xs uppercase tracking-wider font-bold hover:bg-neutral-800 active:scale-95 transition-all shadow-lg inline-flex items-center gap-2"
               >
                 <span>COMMISSION A REEL LIKE THIS</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -369,9 +375,9 @@ function ReelItem({
               <button
                 type="button"
                 onClick={handleFullScreen}
-                className="px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 border border-white/20 hover:border-white/40 text-white font-mono text-xs uppercase tracking-wider font-medium transition-all inline-flex items-center gap-2.5 cursor-pointer backdrop-blur-md shadow-lg group/fsbtn"
+                className="px-6 py-3 rounded-full bg-[#fbfaf8] hover:bg-[#f4f3f0] active:scale-95 border border-[#d6d4ce] hover:border-[#111827] text-[#111827] font-mono text-xs uppercase tracking-wider font-medium transition-all inline-flex items-center gap-2.5 cursor-pointer shadow-sm group/fsbtn"
               >
-                <Maximize2 className="w-4 h-4 text-emerald-400 transition-transform group-hover/fsbtn:scale-110" />
+                <Maximize2 className="w-4 h-4 text-emerald-700 transition-transform group-hover/fsbtn:scale-110" />
                 <span>FULL VIEW</span>
               </button>
             </div>
@@ -439,7 +445,7 @@ export default function ShowreelPage() {
   }, [isHeroMuted]);
 
   return (
-    <main className="min-h-screen bg-[#050505] text-[#f3f3ef] select-none">
+    <main className="min-h-screen bg-[#fbfaf8] text-[#20201e] select-none">
       <SEO
         title="Video Production Company in Bangalore | Viyana Productions"
         description="Looking for a video production company in Bangalore? Viyana Productions creates high-quality films, commercial ads, and engaging visual content for brands."
@@ -482,7 +488,7 @@ export default function ShowreelPage() {
             loop
             muted={isHeroMuted}
             playsInline
-            preload="auto"
+            preload="metadata"
             className="w-full h-full object-cover filter brightness-[0.98] contrast-[1.02] transition-transform duration-1000 scale-[1.01] group-hover/hero:scale-[1.02]"
           >
             <source src={heroReel.src} type="video/mp4" />
@@ -513,7 +519,7 @@ export default function ShowreelPage() {
         </div>
 
         {/* Hero Bottom Editorial Strip & Interactive Controls */}
-        <div className="relative z-20 pb-8 sm:pb-12 px-4 sm:px-8 lg:px-16 container mx-auto max-w-7xl">
+        <div className="relative z-20 pb-24 md:pb-12 px-4 sm:px-8 lg:px-16 container mx-auto max-w-7xl">
           <div className="space-y-4 sm:space-y-6">
             
             {/* Actions Bar */}
@@ -599,45 +605,27 @@ export default function ShowreelPage() {
       {/* ======================================================== */}
       <section
         id="showreel-archive"
-        className="py-16 sm:py-24 px-4 sm:px-8 lg:px-16 max-w-7xl mx-auto space-y-12 sm:space-y-16"
+        className="py-12 sm:py-20 px-4 sm:px-8 lg:px-16 bg-[#fbfaf8]"
       >
-        {/* Archive Section Header & Navigation */}
-        <div className="space-y-6 pb-6 border-b border-white/10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] sm:text-xs font-mono uppercase tracking-widest text-emerald-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>COMPLETE DIRECTORIAL ARCHIVE</span>
-              </div>
-              <h2 className="text-2xl sm:text-4xl md:text-5xl font-display font-extrabold uppercase tracking-tight text-white">
-                FLAGSHIP &amp; CULTURAL REELS
-              </h2>
-              <p className="text-sm sm:text-base text-white/70 font-light max-w-2xl leading-relaxed">
-                Explore our full spectrum of directional cuts, vertical mobile series, and cinematic cultural productions. Each master reel plays automatically as you scroll.
-              </p>
+        <div className="max-w-7xl mx-auto space-y-8 sm:space-y-12">
+        {/* Archive Section Header */}
+        <div className="pb-6 border-b border-[#e7e6e2]">
+          <div className="space-y-2.5 sm:space-y-3 max-w-3xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#e7e6e2] shadow-sm text-[10px] sm:text-xs font-mono uppercase tracking-widest text-emerald-700 font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span>COMPLETE DIRECTORIAL ARCHIVE</span>
             </div>
-
-            {/* Quick jump pills */}
-            <div className="flex flex-wrap items-center gap-2">
-              {showreels.map((reel) => (
-                <a
-                  key={reel.id}
-                  href={`#${reel.id}`}
-                  className="px-3 sm:px-3.5 py-2 rounded-full bg-white/[0.04] hover:bg-white hover:text-black border border-white/10 hover:border-white text-[10px] sm:text-xs font-mono uppercase tracking-wider text-white/80 transition-all active:scale-95 flex items-center gap-2 group shadow-md"
-                >
-                  <span className="text-emerald-400 group-hover:text-black font-bold">
-                    REEL {reel.number}
-                  </span>
-                  <span className="text-white/30 group-hover:text-black/50">•</span>
-                  <span className="font-medium">{reel.title.replace("Viyana ", "")}</span>
-                </a>
-              ))}
-            </div>
+            <h2 className="section-title">
+              Flagship &amp; <em>Cultural Reels.</em>
+            </h2>
+            <p className="text-sm sm:text-base text-[#4b5563] font-normal max-w-2xl leading-relaxed">
+              Explore our directional cuts, vertical mobile series, and cinematic productions. Reels play automatically as you scroll.
+            </p>
           </div>
         </div>
 
         {/* Showreels List (Reel 02 onwards, with full editorial detail) */}
-        <div className="space-y-14 sm:space-y-20 lg:space-y-24">
+        <div className="space-y-10 sm:space-y-14 lg:space-y-16">
           {showreels.slice(1).map((reel, index) => (
             <ReelItem
               key={reel.id}
@@ -649,17 +637,18 @@ export default function ShowreelPage() {
             />
           ))}
         </div>
+        </div>
       </section>
 
       {/* ======================================================== */}
       {/* 3. TECHNICAL CAMERA INFRASTRUCTURE & POST PIPELINE       */}
       {/* ======================================================== */}
-      <section className="py-16 sm:py-24 px-4 sm:px-8 lg:px-16 border-t border-white/10 bg-[#070707]">
+      <section className="py-16 sm:py-24 px-4 sm:px-8 lg:px-16 border-t border-[#e7e6e2] bg-[#f4f3f0]">
         <div className="max-w-7xl mx-auto space-y-12">
-          <div className="rounded-3xl border border-white/15 bg-gradient-to-br from-white/[0.04] to-transparent p-6 sm:p-10 backdrop-blur-xl space-y-6">
+          <div className="rounded-3xl border border-[#e7e6e2] bg-white p-6 sm:p-10 shadow-sm space-y-6">
             <div className="flex items-center gap-2">
-              <Film className="w-4 h-4 text-white/60" />
-              <span className="text-xs font-mono uppercase tracking-[0.25em] text-white/60 font-semibold">
+              <Film className="w-4 h-4 text-[#ca8a04]" />
+              <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#55534e] font-semibold">
                 MASTER SPECIFICATIONS &amp; CAMERA INFRASTRUCTURE
               </span>
             </div>
@@ -671,12 +660,12 @@ export default function ShowreelPage() {
                 { title: "AUDIO DIRECTION", desc: "Immersive 5.1 Surround & Spatial Stereo Master Sound Design" },
                 { title: "LOCATION READINESS", desc: "Rapid Multi-Crew Deployment across Bengaluru & Pan-India" },
               ].map((spec) => (
-                <div key={spec.title} className="space-y-1.5 border-l-2 border-white/20 pl-4">
-                  <div className="flex items-center gap-1.5 text-emerald-400">
+                <div key={spec.title} className="space-y-1.5 border-l-2 border-[#e7e6e2] pl-4">
+                  <div className="flex items-center gap-1.5 text-emerald-700">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span className="text-xs font-mono font-bold tracking-wider">{spec.title}</span>
                   </div>
-                  <p className="text-xs text-white/60 leading-relaxed font-light">{spec.desc}</p>
+                  <p className="text-xs text-[#4b5563] leading-relaxed font-normal">{spec.desc}</p>
                 </div>
               ))}
             </div>
@@ -684,22 +673,22 @@ export default function ShowreelPage() {
 
           {/* Bottom CTA Banner */}
           <div className="text-center py-8 space-y-5">
-            <h3 className="text-2xl sm:text-4xl font-display font-extrabold text-white uppercase tracking-tight">
+            <h3 className="text-2xl sm:text-4xl font-display font-extrabold text-[#111827] uppercase tracking-tight">
               HAVE A COMMERCIAL OR FILM TO PRODUCE?
             </h3>
-            <p className="text-sm sm:text-base text-white/70 max-w-xl mx-auto font-light">
+            <p className="text-sm sm:text-base text-[#4b5563] max-w-xl mx-auto font-normal">
               Let&apos;s collaborate to craft visual storytelling with the same production caliber and cinematic precision.
             </p>
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
                 to="/contact"
-                className="px-8 py-3.5 rounded-full bg-white text-black font-mono text-xs uppercase tracking-wider font-bold hover:bg-neutral-200 active:scale-95 transition-all shadow-xl"
+                className="px-8 py-3.5 rounded-full bg-[#111827] text-white font-mono text-xs uppercase tracking-wider font-bold hover:bg-neutral-800 active:scale-95 transition-all shadow-lg"
               >
                 START A PROJECT →
               </Link>
               <Link
                 to="/services"
-                className="px-8 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-mono text-xs uppercase tracking-wider font-medium active:scale-95 transition-all"
+                className="px-8 py-3.5 rounded-full bg-white hover:bg-[#fbfaf8] border border-[#d6d4ce] hover:border-[#111827] text-[#111827] font-mono text-xs uppercase tracking-wider font-medium active:scale-95 transition-all"
               >
                 EXPLORE SERVICES
               </Link>

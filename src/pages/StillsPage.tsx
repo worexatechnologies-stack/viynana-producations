@@ -24,7 +24,7 @@ export default function StillsPage() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   return (
-    <main className="min-h-screen bg-brand-black text-brand-light relative overflow-x-hidden">
+    <main className="min-h-screen bg-[#fbfaf8] text-[#20201e] relative overflow-x-hidden">
       <SEO
         title="Cinematic Stills & Photography Archive | Viyana Productions"
         description="Browse through high-resolution editorial photography, cinematography stills, and visual production frames captured by Viyana Productions."
@@ -53,9 +53,9 @@ export default function StillsPage() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-            className="text-3xl sm:text-5xl md:text-6xl font-serif tracking-tighter mb-6 sm:mb-10"
+            className="page-title mb-6 sm:mb-10"
           >
-            STILLS<br />ARCHIVE
+            Stills <em>Archive.</em>
           </motion.h1>
 
           <div className="columns-1 md:columns-2 lg:columns-3 gap-4 sm:gap-6 lg:gap-12 space-y-4 sm:space-y-6 lg:space-y-12">
@@ -64,7 +64,7 @@ export default function StillsPage() {
                 key={idx}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
+                viewport={{ once: true, amount: "some" }}
                 transition={{ duration: 0.6 }}
                 className={`relative w-full ${still.aspect} overflow-hidden group cursor-pointer`}
                 onClick={() => setLightboxIndex(idx)}
@@ -90,22 +90,32 @@ export default function StillsPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-brand-black/95 backdrop-blur flex items-center justify-center p-6 lg:p-12"
+            className="fixed inset-0 z-[200] bg-black/95 text-white backdrop-blur flex items-center justify-center p-4 sm:p-6 lg:p-12"
           >
             <button
-              className="absolute top-4 sm:top-8 right-4 sm:right-8 z-[110] text-xs uppercase tracking-widest hover:text-brand-grey transition-colors"
+              type="button"
+              className="absolute top-4 sm:top-6 left-4 sm:left-6 z-[210] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/15 hover:bg-white text-white hover:text-black border border-white/25 text-xs font-mono uppercase tracking-widest font-semibold transition-all cursor-pointer"
+              onClick={() => setLightboxIndex(null)}
+            >
+              <span>← Back</span>
+            </button>
+            <button
+              type="button"
+              className="absolute top-4 sm:top-6 right-4 sm:right-6 z-[210] px-3.5 py-2 rounded-full bg-white/15 hover:bg-white text-white hover:text-black border border-white/25 text-xs font-mono uppercase tracking-widest font-semibold transition-all cursor-pointer"
               onClick={() => setLightboxIndex(null)}
             >
               CLOSE
             </button>
             <button
-              className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 z-[110] text-xs uppercase tracking-widest hover:text-brand-grey transition-colors"
+              type="button"
+              className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-[210] px-3 py-2 rounded-full bg-black/70 border border-white/20 text-xs uppercase tracking-widest text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
               onClick={() => setLightboxIndex((prev) => prev! > 0 ? prev! - 1 : stills.length - 1)}
             >
               PREV
             </button>
             <button
-              className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 z-[110] text-xs uppercase tracking-widest hover:text-brand-grey transition-colors"
+              type="button"
+              className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-[210] px-3 py-2 rounded-full bg-black/70 border border-white/20 text-xs uppercase tracking-widest text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
               onClick={() => setLightboxIndex((prev) => prev! < stills.length - 1 ? prev! + 1 : 0)}
             >
               NEXT
@@ -117,7 +127,7 @@ export default function StillsPage() {
                 alt="Lightbox Image"
                 loading="lazy"
                 decoding="async"
-                className="object-contain"
+                className="max-h-[80vh] max-w-full object-contain rounded-xl"
               />
             </div>
           </motion.div>

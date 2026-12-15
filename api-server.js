@@ -6,21 +6,23 @@ const nodemailer = require("nodemailer");
 const path = require("path");
 const fs = require("fs");
 
-// Load .env.local manually (Vite doesn't load it for Node scripts)
-const envPath = path.join(__dirname, ".env.local");
-if (fs.existsSync(envPath)) {
-  fs.readFileSync(envPath, "utf8")
-    .split("\n")
-    .forEach((line) => {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith("#")) return;
-      const [key, ...rest] = trimmed.split("=");
-      if (key && rest.length) {
-        const val = rest.join("=").trim().replace(/^["']|["']$/g, "");
-        process.env[key.trim()] = val;
-      }
-    });
-  console.log("✅ Loaded .env.local");
+// Load .env and .env.local manually (Vite doesn't load them for Node scripts)
+for (const envFileName of [".env", ".env.local"]) {
+  const envPath = path.join(__dirname, envFileName);
+  if (fs.existsSync(envPath)) {
+    fs.readFileSync(envPath, "utf8")
+      .split("\n")
+      .forEach((line) => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#")) return;
+        const [key, ...rest] = trimmed.split("=");
+        if (key && rest.length) {
+          const val = rest.join("=").trim().replace(/^["']|["']$/g, "");
+          process.env[key.trim()] = val;
+        }
+      });
+    console.log(`✅ Loaded ${envFileName}`);
+  }
 }
 
 process.on("unhandledRejection", (reason, promise) => {
@@ -145,11 +147,11 @@ const escapeHtml = (value) =>
     "'": "&#39;",
   })[char]);
 
-const smtpHost = process.env.SMTP_HOST || "smtp.gmail.com";
+const smtpHost = process.env.SMTP_HOST || "smtp.hostinger.com";
 const smtpPort = parseInt(process.env.SMTP_PORT || "465", 10);
 const smtpSecure = process.env.SMTP_SECURE !== "false";
-const smtpUser = (process.env.SMTP_USER || "info.viyanaproductions@gmail.com").trim();
-const smtpPass = (process.env.SMTP_PASS || "rterfgoevjnrqztg").replace(/^["']|["']$/g, "").trim();
+const smtpUser = (process.env.SMTP_USER || "info@viyana.productions").trim();
+const smtpPass = (process.env.SMTP_PASS || "").replace(/^["']|["']$/g, "").trim();
 const receiverEmail = (
   process.env.CONTACT_RECEIVER_EMAIL || "info@viyana.productions"
 ).trim();
@@ -176,7 +178,7 @@ if (smtpUser && smtpPass) {
     }
   });
 } else {
-  console.log("ℹ️ No SMTP_USER / SMTP_PASS found in .env.local. Inquiries will be logged and saved to data/inquiries.json.");
+  console.log("ℹ️ No SMTP_USER / SMTP_PASS found in .env / .env.local. Inquiries will be logged and saved to data/inquiries.json.");
 }
 
 /**
@@ -275,9 +277,6 @@ app.post("/api/contact", rateLimiter, async (req, res) => {
     receivedAt: formattedDate,
   };
 
-  // 1. Always record the inquiry locally first so lead data is safe
-  saveInquiryLocally(inquiryRecord);
-
   const htmlContent = `
 <!DOCTYPE html>
 <html>
@@ -358,27 +357,69 @@ ${message}
 ------------------------------------------
 ${safeEmail ? `Reply to: ${safeEmail}` : `Call: ${safePhone}`}`;
 
-  // If SMTP transporter is configured, send the real email
+  // 1. Send email first (and always persist lead with delivery status)
+  let emailSent = false;
+  let smtpErrorMsg = null;
+
+  const mailOptions = {
+    from: `"${fromName}" <${smtpUser}>`,
+    to: receiverEmail,
+    ...(safeEmail ? { replyTo: safeEmail } : {}),
+    subject: `New Project Inquiry: ${safeName} [${safeService}]`,
+    text: textContent,
+    html: htmlContent,
+  };
+
   if (transporter) {
     try {
-      await transporter.sendMail({
-        from: `"${fromName}" <${smtpUser}>`,
-        to: receiverEmail,
-        ...(safeEmail ? { replyTo: safeEmail } : {}),
-        subject: `New Project Inquiry: ${safeName} [${safeService}]`,
-        text: textContent,
-        html: htmlContent,
-      });
+      await transporter.sendMail(mailOptions);
+      emailSent = true;
       console.log(`✉️ Email dispatched to ${receiverEmail}`);
     } catch (error) {
-      console.error("⚠️ [SMTP DISPATCH ERROR]:", error.message || error);
-      // Lead is still saved in data/inquiries.json
+      smtpErrorMsg = error.message || "SMTP delivery error";
+      console.error("⚠️ [SMTP DISPATCH ERROR port " + smtpPort + "]:", smtpErrorMsg);
+
+      // Automatic STARTTLS port 587 fallback if port 465 failed
+      if (smtpPort === 465) {
+        try {
+          const fallbackTransporter = nodemailer.createTransport({
+            host: smtpHost,
+            port: 587,
+            secure: false,
+            auth: { user: smtpUser, pass: smtpPass },
+            connectionTimeout: 10000,
+            greetingTimeout: 10000,
+            socketTimeout: 10000,
+          });
+          await fallbackTransporter.sendMail(mailOptions);
+          emailSent = true;
+          smtpErrorMsg = null;
+          console.log(`✉️ Email dispatched to ${receiverEmail} via STARTTLS 587`);
+        } catch (fallbackErr) {
+          smtpErrorMsg = fallbackErr.message || smtpErrorMsg;
+          console.error("⚠️ [SMTP STARTTLS 587 ERROR]:", smtpErrorMsg);
+        }
+      }
     }
   } else {
+    smtpErrorMsg = "SMTP credentials are not configured on the server.";
     console.log(`ℹ️ Lead received from ${name} (${phone}) - saved to inquiries.json`);
   }
 
-  // Always return success so the user sees the confirmation and submission succeeds
+  saveInquiryLocally({
+    ...inquiryRecord,
+    emailSent,
+    ...(smtpErrorMsg ? { smtpError: smtpErrorMsg } : {}),
+  });
+
+  if (!emailSent) {
+    return res.status(502).json({
+      success: false,
+      saved: true,
+      error: `Unable to deliver email (${smtpErrorMsg || "SMTP error"}). Please reach us via WhatsApp or info@viyana.productions.`,
+    });
+  }
+
   return res.json({
     success: true,
     message: "Your message has been sent successfully. Our team will contact you shortly.",
@@ -391,6 +432,9 @@ if (fs.existsSync(buildDir)) {
   app.use(express.static(buildDir));
   app.use((req, res, next) => {
     if (req.method === "GET") {
+      if (req.path === "/portfolio/") {
+        return res.redirect(301, "/portfolio");
+      }
       if (req.path === "/portfolio" || req.path.startsWith("/portfolio/")) {
         const portfolioHtml = path.join(buildDir, "portfolio", "index.html");
         if (fs.existsSync(portfolioHtml)) {

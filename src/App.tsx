@@ -2,7 +2,6 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useEffect, lazy, Suspense } from "react";
 import { clsx } from "clsx";
 import SmoothScroll from "@/components/SmoothScroll";
-import Preloader from "@/components/Preloader";
 
 // Keep HomePage eager for instant homepage rendering
 import HomePage from "@/pages/HomePage";
@@ -41,9 +40,8 @@ function AppRoutes() {
     <>
       <HeadMetaSynchronizer />
       <ScrollToTop />
-      <Preloader />
       <SmoothScroll>
-        <Suspense fallback={<div className="min-h-screen bg-brand-black" />}>
+        <Suspense fallback={<div className="min-h-screen bg-[#fbfaf8]" />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<AboutPage />} />

@@ -1,5 +1,6 @@
-# Prevent directory listings
+# Prevent directory listings & disable trailing-slash redirect on /portfolio directory
 Options -Indexes
+DirectorySlash Off
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
@@ -10,6 +11,10 @@ Options -Indexes
 
   RewriteRule ^index\.html$ - [L]
   RewriteRule ^api/contact/?$ /api/contact.php [L,QSA]
+
+  # Canonical /portfolio URL without trailing slash
+  RewriteRule ^portfolio/$ /portfolio [R=301,L]
+  RewriteRule ^portfolio$ /portfolio/index.html [L]
 
   # If requested path is a real file or directory, serve it directly without rewriting
   RewriteCond %{REQUEST_FILENAME} -f [OR]
