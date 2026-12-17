@@ -73,7 +73,13 @@ export const projects: Project[] = [
     client: "Viyana Productions",
     director: "Elena Rostova",
     deliverableType: "Full-Scale Commercial Production & TVC",
-    thumbnail: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=75&w=720&auto=format&fit=crop",
+    thumbnail: "/images/commercial-ads/thumb-main-video.jpg",
+    video: "/videos/MAIN VIDEO (1).mp4",
+    videos: [
+      "/videos/MAIN VIDEO (1).mp4",
+      "/videos/17.mp4",
+      "/videos/18.mp4",
+    ],
     description: "A full-scale commercial production crafted to bring powerful brand stories to life   combining cinematic visuals, dynamic camera movement, and high-impact storytelling for television, digital platforms, and social media. Built around a strong creative concept, every frame is designed to capture attention, communicate the brand message, and create a lasting visual impression.",
     fullDescription: "Working closely with our creative and production team, Viyana Productions brings together direction, cinematography, production design, editing, and post-production to create a distinctive visual experience.",
     scope: [
@@ -631,8 +637,7 @@ export const projects: Project[] = [
       "/videos/product-jewellery-behind-the-scenes.mp4",
       "/videos/product-jewellery-oole-commercial.mp4",
       "/videos/product-chopping-board.mp4",
-      "/videos/product-viyana-commercial-reel.mp4",
-      "/videos/output video.mp4"
+      "/videos/product-viyana-commercial-reel.mp4"
     ],
     instagramReelUrl: "https://www.instagram.com/reel/DdlycB7Dn08/",
     instagramReels: [

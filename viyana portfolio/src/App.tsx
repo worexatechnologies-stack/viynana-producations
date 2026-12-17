@@ -121,6 +121,7 @@ function Navigation() {
     { label: 'Model shoot', href: '#model-shoot' },
     { label: 'Product shoot', href: '#product-shoot' },
     { label: 'Podcast shoot', href: '#podcast-shoot' },
+    { label: 'Commercial ads', href: '#commercial-ads' },
     { label: 'Advertisement', href: '#advertisement-shoot' },
     { label: 'Graphic design', href: '#graphic-design' },
     { label: 'Services', href: '#services' },
@@ -1523,16 +1524,6 @@ const productShootVideos: ProductVideo[] = [
     description: 'Warm golden rim lighting and macro jewellery cinematography highlighting handcrafted temple gold bangles on carved heritage surfaces.',
     poster: '/images/product-shoot/thumbs/thumb-viyana-commercial.jpg',
   },
-  {
-    id: 'product-triadic-output',
-    title: 'Triadic Stainless Steel — Product Commercial Master',
-    tag: 'Triadic Commercial',
-    category: 'Kitchenware',
-    src: '/videos/output video.mp4',
-    badge: '09 / Triadic Kitchenware',
-    description: 'Brushed steel specular highlights, tactile product reveal framing, and sharp studio commercial pacing for Triadic cookware.',
-    poster: '/images/product-shoot/thumbs/thumb-output-video.jpg',
-  },
 ]
 
 interface InfluencerNativeReel {
@@ -1621,15 +1612,6 @@ const productReels: InfluencerNativeReel[] = [
     title: 'Antique Temple Jewellery — Gold Bangle Commercial',
     tag: 'Heritage Jewellery',
     badge: '08 / Heritage Jewellery',
-  },
-  {
-    id: 'product-reel-triadic-output',
-    isNative: true,
-    videoSrc: '/videos/output video.mp4',
-    poster: '/images/product-shoot/thumbs/thumb-output-video.jpg',
-    title: 'Triadic Stainless Steel — Product Commercial Master',
-    tag: 'Triadic Commercial',
-    badge: '09 / Triadic Kitchenware',
   },
 ]
 
@@ -2567,6 +2549,166 @@ function AdvertisementShoot({ onSelectService }: { onSelectService?: (service: s
   )
 }
 
+/* ========================================================
+   Commercial Ads Section (3 Real Commercial Videos)
+   ======================================================== */
+const commercialAdsFilms: InfluencerNativeReel[] = [
+  {
+    id: 'commercial-gopalan-main',
+    isNative: true,
+    videoSrc: '/videos/MAIN VIDEO (1).mp4',
+    poster: '/images/commercial-ads/thumb-main-video.jpg',
+    title: 'Gopalan Workspace — The Next Stop Commercial Film',
+    tag: 'Commercial Ad',
+    badge: '01 / 4K Commercial',
+  },
+  {
+    id: 'commercial-gopalan-17',
+    isNative: true,
+    videoSrc: '/videos/17.mp4',
+    poster: '/images/commercial-ads/thumb-17.jpg',
+    title: 'Gopalan Workspace — Reception & Brand Film',
+    tag: 'Commercial Reel',
+    badge: '02 / Brand Reel',
+  },
+  {
+    id: 'commercial-gopalan-18',
+    isNative: true,
+    videoSrc: '/videos/18.mp4',
+    poster: '/images/commercial-ads/thumb-18.jpg',
+    title: 'Gopalan Workspace — Interior Walkthrough Commercial',
+    tag: 'Commercial Reel',
+    badge: '03 / Space Showcase',
+  },
+]
+
+function CommercialAdCard({ film, isFeatured = false }: { film: InfluencerNativeReel; isFeatured?: boolean }) {
+  const [isMuted, setIsMuted] = useState(true)
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [hasActivated, setHasActivated] = useState(false)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  useVideoInView(videoRef, isPlaying)
+
+  const togglePlay = () => {
+    if (!hasActivated) {
+      setHasActivated(true)
+      setIsPlaying(true)
+      return
+    }
+    if (!videoRef.current) return
+    if (videoRef.current.paused) {
+      videoRef.current.play().catch(() => {})
+      setIsPlaying(true)
+    } else {
+      videoRef.current.pause()
+      setIsPlaying(false)
+    }
+  }
+
+  const toggleMute = () => {
+    const nextMuted = !isMuted
+    setIsMuted(nextMuted)
+    if (videoRef.current) {
+      videoRef.current.muted = nextMuted
+    }
+  }
+
+  return (
+    <div className={`commercial-ad-card ${isFeatured ? 'commercial-ad-card--wide' : 'commercial-ad-card--portrait'}`}>
+      <div
+        className="commercial-ad-frame"
+        onClick={togglePlay}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            togglePlay()
+          }
+        }}
+      >
+        {hasActivated ? (
+          <video
+            aria-label={film.title}
+            autoPlay
+            className="commercial-ad-media"
+            loop
+            muted={isMuted}
+            onPause={() => setIsPlaying(false)}
+            onPlay={() => setIsPlaying(true)}
+            playsInline
+            poster={toMediaUrl(film.poster)}
+            preload="auto"
+            ref={videoRef}
+            src={toMediaUrl(film.videoSrc)}
+          />
+        ) : (
+          <img
+            alt={film.title}
+            className="commercial-ad-media"
+            decoding="async"
+            loading="eager"
+            src={toMediaUrl(film.poster)}
+          />
+        )}
+
+        {!isPlaying && (
+          <div className="influencer-center-play-overlay">
+            <div className="influencer-center-play-circle">
+              <Play fill="#ffffff" size={26} />
+            </div>
+          </div>
+        )}
+
+        <div className="influencer-video-actions" onClick={(e) => e.stopPropagation()}>
+          <button
+            aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+            className="influencer-video-pill"
+            onClick={toggleMute}
+            type="button"
+          >
+            {isMuted ? <VolumeX size={12} /> : <Volume2 size={12} />}
+            <span>{isMuted ? 'Unmute' : 'Mute'}</span>
+          </button>
+          <button
+            aria-label={isPlaying ? 'Pause video' : 'Play video'}
+            className="influencer-video-pill"
+            onClick={togglePlay}
+            type="button"
+          >
+            {isPlaying ? <Pause size={12} /> : <Play size={12} />}
+            <span>{isPlaying ? 'Pause' : 'Play'}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function CommercialAdsShoot() {
+  return (
+    <section className="commercial-ads-shoot section-pad" id="commercial-ads">
+      <div className="commercial-ads-heading" data-reveal>
+        <div>
+          <Eyebrow>Commercial Film Production · Broadcast &amp; Digital</Eyebrow>
+          <h2 className="section-title">
+            Commercial <em>Ads.</em>
+          </h2>
+        </div>
+        <p className="section-note">
+          Cinematic commercial productions and spatial brand films crafted to command attention across television, digital, and social campaigns.
+        </p>
+      </div>
+
+      <div className="commercial-ads-bento" data-reveal>
+        {commercialAdsFilms.map((film, idx) => (
+          <CommercialAdCard key={film.id} film={film} isFeatured={idx === 0} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
 const graphicDesignImages = [
   { image: '/images/product-shoot/10-antique-gold-bangles-sculptural.jpg', alt: 'Antique gold bangles product shoot visual' },
   { image: '/images/product-shoot/01-melanex-serum.jpg', alt: 'Melanex skincare serum product shoot visual' },
@@ -3482,6 +3624,7 @@ function Footer() {
           <a href="#model-shoot">Model shoot</a>
           <a href="#product-shoot">Product shoot</a>
           <a href="#podcast-shoot">Podcast shoot</a>
+          <a href="#commercial-ads">Commercial ads</a>
           <a href="#advertisement-shoot">Advertisement</a>
           <a href="#graphic-design">Graphic design</a>
           <a href="#services">Services</a>
@@ -3578,6 +3721,7 @@ function HomePage() {
       <ModelShoot />
       <ProductShoot />
       <PodcastShoot onSelectService={handleSelectService} />
+      <CommercialAdsShoot />
       <AdvertisementShoot onSelectService={handleSelectService} />
       <GraphicDesignShoot />
       <Services onSelectService={handleSelectService} />
@@ -3613,7 +3757,7 @@ export default function App() {
       window.addEventListener('load', handleMediaRefresh)
 
       // 1. Headings: Subtle glide without hiding galleries
-      gsap.utils.toArray<HTMLElement>('.model-shoot-heading, .product-shoot-heading, .podcast-shoot-heading, .influencer-shoot-heading, .advertisement-shoot-heading, .about-heading, .contact-heading, .section-intro').forEach((heading) => {
+      gsap.utils.toArray<HTMLElement>('.model-shoot-heading, .product-shoot-heading, .podcast-shoot-heading, .commercial-ads-heading, .influencer-shoot-heading, .advertisement-shoot-heading, .about-heading, .contact-heading, .section-intro').forEach((heading) => {
         const leftEl = heading.querySelector('div:first-child') || heading
         gsap.from(leftEl, {
           y: 18,

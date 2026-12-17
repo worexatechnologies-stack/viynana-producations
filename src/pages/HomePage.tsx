@@ -33,7 +33,7 @@ import {
   Mic,
 } from "lucide-react";
 
-// Curated 6 services featured in Home Page Selected Works
+// Curated 7 services featured in Home Page Selected Works
 const HOME_SELECTED_SLUGS = [
   "product-shoot",
   "podcast-production",
@@ -41,10 +41,11 @@ const HOME_SELECTED_SLUGS = [
   "influencer-shoot",
   "graphic-design-and-visual-identity",
   "advertisement",
+  "commercial-ads",
 ] as const;
 
 const FILTER_TABS: { id: string; label: string; slugs?: string[] }[] = [
-  { id: "ALL", label: "ALL WORKS (06)" },
+  { id: "ALL", label: "ALL WORKS (07)" },
   {
     id: "SHOOTS",
     label: "SHOOTS & REELS",
@@ -53,7 +54,7 @@ const FILTER_TABS: { id: string; label: string; slugs?: string[] }[] = [
   {
     id: "STUDIO",
     label: "PODCAST, DESIGN & ADS",
-    slugs: ["podcast-production", "graphic-design-and-visual-identity", "advertisement"],
+    slugs: ["podcast-production", "graphic-design-and-visual-identity", "advertisement", "commercial-ads"],
   },
 ];
 
@@ -81,6 +82,10 @@ const HOME_THUMBNAIL_BY_SLUG: Record<string, { image: string; objectPosition?: s
   advertisement: {
     image: "/images/advertisement/thumb-rohith-ad.jpg",
     objectPosition: "object-[50%_20%]",
+  },
+  "commercial-ads": {
+    image: "/images/commercial-ads/thumb-main-video.jpg",
+    objectPosition: "object-center",
   },
 };
 
@@ -644,7 +649,7 @@ export default function HomePage() {
 
           {viewMode === "spotlight" ? (
             <div className="space-y-4">
-              {/* Desktop: Expanding Kinetic Film Curtain (6 Selected Works) */}
+              {/* Desktop: Expanding Kinetic Film Curtain (Selected Works) */}
               <div className="hidden lg:flex w-full h-[430px] xl:h-[460px] gap-2 select-none">
                 {filteredProjects.map((project, idx) => {
                   const isActive = idx === Math.min(spotlightIndex, filteredProjects.length - 1);
@@ -757,7 +762,11 @@ export default function HomePage() {
                     <Link
                       key={project.slug}
                       to={`/work/${project.slug}`}
-                      className="group relative h-[240px] sm:h-[270px] rounded-2xl overflow-hidden border border-[#e7e6e2] bg-[#141413] p-4 sm:p-5 flex flex-col justify-between shadow-sm active:scale-[0.99] transition-all"
+                      className={`group relative h-[240px] sm:h-[270px] rounded-2xl overflow-hidden border border-[#e7e6e2] bg-[#141413] p-4 sm:p-5 flex flex-col justify-between shadow-sm active:scale-[0.99] transition-all ${
+                        idx === filteredProjects.length - 1 && filteredProjects.length % 2 === 1
+                          ? "sm:col-span-2"
+                          : ""
+                      }`}
                     >
                       <img
                         src={cardMeta.image}
@@ -813,11 +822,14 @@ export default function HomePage() {
               </div>
             </div>
           ) : (
-            /* View Mode 2: Balanced 3x2 Bento Showcase Grid */
+            /* View Mode 2: Balanced Bento Showcase Grid */
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {filteredProjects.map((project, idx) => {
                 const cardMeta = getHomeWorkCardData(project);
                 const displayNumber = String(idx + 1).padStart(2, "0");
+                const isLast = idx === filteredProjects.length - 1;
+                const spanTabletFull = isLast && filteredProjects.length % 2 === 1;
+                const spanDesktopFull = isLast && filteredProjects.length % 3 === 1;
 
                 return (
                   <motion.div
@@ -825,10 +837,15 @@ export default function HomePage() {
                     initial={{ opacity: 0, y: 18 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, delay: Math.min(idx * 0.04, 0.25) }}
+                    className={`${spanTabletFull ? "sm:col-span-2" : ""} ${
+                      spanDesktopFull ? "lg:col-span-3" : "lg:col-span-1"
+                    }`}
                   >
                     <Link
                       to={`/work/${project.slug}`}
-                      className="group relative flex flex-col aspect-[4/3] sm:aspect-[16/11] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#e7e6e2] bg-[#141413] shadow-[0_14px_38px_rgba(0,0,0,0.08)] hover:border-[#ca8a04]/70 hover:shadow-[0_20px_48px_rgba(0,0,0,0.14)] transition-all duration-300"
+                      className={`group relative flex flex-col aspect-[4/3] sm:aspect-[16/11] ${
+                        spanDesktopFull ? "lg:aspect-[24/10]" : ""
+                      } rounded-2xl sm:rounded-3xl overflow-hidden border border-[#e7e6e2] bg-[#141413] shadow-[0_14px_38px_rgba(0,0,0,0.08)] hover:border-[#ca8a04]/70 hover:shadow-[0_20px_48px_rgba(0,0,0,0.14)] transition-all duration-300`}
                       aria-label={`View ${cardMeta.title} service`}
                     >
                       <img

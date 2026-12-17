@@ -34,6 +34,7 @@ interface CinemaFilmItem {
   poster: string;
   badge: string;
   description: string;
+  isLandscape?: boolean;
 }
 
 export interface CinemaStillItem {
@@ -47,7 +48,6 @@ export interface CinemaStillItem {
 }
 
 const EMPTY_MEDIA_WORK_SLUGS = new Set([
-  "commercial-ads",
   "cinematic-content-shoot",
   "vertical-series",
   "feature-film-production",
@@ -59,7 +59,7 @@ const EMPTY_FILMS_WORK_SLUGS = new Set([
   "graphic-design-and-visual-identity",
 ]);
 
-const EMPTY_STILLS_WORK_SLUGS = new Set(["podcast-production"]);
+const EMPTY_STILLS_WORK_SLUGS = new Set(["podcast-production", "commercial-ads"]);
 
 const VIDEO_POSTER_MAP: Record<string, string> = {
   "/showreel-hero-4k.mp4": "/images/video-thumbs/thumb-showreel-hero.jpg",
@@ -74,8 +74,10 @@ const VIDEO_POSTER_MAP: Record<string, string> = {
   "/final-render-video-volpue.mp4": "/images/influencer-thumbs/inf-volpue.jpg",
   "/2.mp4": "/images/influencer-thumbs/inf-runway.jpg",
   "/videos/ROHITH AD-compressed.mp4": "/images/advertisement/thumb-rohith-ad.jpg",
+  "/videos/MAIN VIDEO (1).mp4": "/images/commercial-ads/thumb-main-video.jpg",
+  "/videos/17.mp4": "/images/commercial-ads/thumb-17.jpg",
+  "/videos/18.mp4": "/images/commercial-ads/thumb-18.jpg",
   "/videos/product-viyana-commercial-reel.mp4": "/images/product-shoot/thumbs/thumb-viyana-commercial.jpg",
-  "/videos/output video.mp4": "/images/product-shoot/thumbs/thumb-output-video.jpg",
   "/videos/TRANSITION OUTPUT.mp4": "/images/model-shoot/thumbs/thumb-transition-output.jpg",
 };
 
@@ -85,6 +87,45 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
   }
 
   const defaultPoster = project.thumbnail || (project.gallery && project.gallery[0]) || "/images/hero-poster.jpg";
+
+  if (project.slug === "commercial-ads") {
+    return [
+      {
+        id: "commercial-gopalan-main",
+        title: "Gopalan Workspace — The Next Stop Commercial Film",
+        tag: "Brand Commercial",
+        category: "Commercial Ads",
+        src: "/videos/MAIN VIDEO (1).mp4",
+        poster: "/images/commercial-ads/thumb-main-video.jpg",
+        badge: "01 / 4K Master Film",
+        isLandscape: true,
+        description:
+          "4K widescreen commercial film showcasing Bengaluru connectivity and executive workspace lifestyle for Gopalan Workspace.",
+      },
+      {
+        id: "commercial-gopalan-17",
+        title: "Gopalan Workspace — Reception & Brand Identity Film",
+        tag: "Commercial Reel",
+        category: "Commercial Ads",
+        src: "/videos/17.mp4",
+        poster: "/images/commercial-ads/thumb-17.jpg",
+        badge: "02 / Studio Reveal",
+        description:
+          "Sleek architectural reception reveal and ambient architectural lighting crafted for digital brand campaigns.",
+      },
+      {
+        id: "commercial-gopalan-18",
+        title: "Gopalan Workspace — Interior Space Showcase",
+        tag: "Commercial Reel",
+        category: "Commercial Ads",
+        src: "/videos/18.mp4",
+        poster: "/images/commercial-ads/thumb-18.jpg",
+        badge: "03 / Interior Walkthrough",
+        description:
+          "Dynamic 4K walkthrough highlighting modern coworking suites, collaborative bays, and architectural warmth.",
+      },
+    ];
+  }
 
   if (project.slug === "product-shoot") {
     return [
@@ -175,17 +216,6 @@ function getProjectCinemaFilms(project: Project): CinemaFilmItem[] {
         badge: "08 / Heritage Jewellery",
         description:
           "Warm golden rim lighting and macro jewellery cinematography highlighting handcrafted temple gold bangles on carved heritage surfaces.",
-      },
-      {
-        id: "product-triadic-output",
-        title: "Triadic Stainless Steel — Product Commercial Master",
-        tag: "Triadic Commercial",
-        category: "Kitchenware",
-        src: "/videos/output video.mp4",
-        poster: "/images/product-shoot/thumbs/thumb-output-video.jpg",
-        badge: "09 / Triadic Kitchenware",
-        description:
-          "Brushed steel specular highlights, tactile product reveal framing, and sharp studio commercial pacing for Triadic cookware.",
       },
     ];
   }
@@ -1272,7 +1302,11 @@ export function UniversalWorkCinemaPage({
                         alt={film.title}
                         loading={idx < 6 ? "eager" : "lazy"}
                         decoding="async"
-                        className="w-full h-full object-cover object-[center_20%] group-hover:scale-105 transition-transform duration-500"
+                        className={`w-full h-full ${
+                          film.isLandscape
+                            ? "object-contain bg-[#0c0d0e]"
+                            : "object-cover object-[center_20%]"
+                        } group-hover:scale-105 transition-transform duration-500`}
                       />
                       <div className="absolute inset-0 bg-black/15 group-hover:bg-black/5 transition-colors flex items-center justify-center">
                         <span className="w-14 h-14 rounded-full bg-black/55 group-hover:bg-amber-400 group-hover:text-black text-white border border-white/40 backdrop-blur-md flex items-center justify-center transition-all duration-300 shadow-2xl group-hover:scale-110">
